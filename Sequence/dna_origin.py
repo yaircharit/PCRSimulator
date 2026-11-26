@@ -1,0 +1,47 @@
+from __future__ import annotations
+from dataclasses import dataclass
+
+from .nucleotides import COMPLEMENT
+
+
+@dataclass(frozen=True, slots=True)
+class DNAOrigin:
+    """Immutable reference containing the two original DNA strands."""
+
+    root_sequences: tuple[str, str]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.root_sequences, tuple) or len(self.root_sequences) != 2:
+            raise TypeError("root_sequences must contain exactly two sequences")
+
+        for sequence in self.root_sequences:
+            if not isinstance(sequence, str):
+                raise TypeError("Root sequences must be strings")
+            if not sequence or set(sequence) - set(COMPLEMENT):
+                raise ValueError("Invalid root DNA sequence")
+
+        if len(self.root_sequences[0]) != len(self.root_sequences[1]):
+            raise ValueError("Root sequences must have equal lengths")
+
+        expected_complement = "".join(
+            COMPLEMENT[base] for base in self.root_sequences[0]
+        )
+
+        if self.root_sequences[1] != expected_complement:
+            raise ValueError("Root sequences must be complementary")
+
+    @classmethod
+    def from_sequence(cls, sequence: str) -> DNAOrigin:
+        """Create the original duplex from one DNA sequence."""
+
+        if not isinstance(sequence, str):
+            raise TypeError("sequence must be a string")
+
+        if not sequence or set(sequence) - set(COMPLEMENT):
+            raise ValueError("Invalid DNA sequence")
+
+        complement_sequence = "".join(
+            COMPLEMENT[base] for base in sequence
+        )
+
+        return cls((sequence, complement_sequence))
