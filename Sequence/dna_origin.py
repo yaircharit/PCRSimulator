@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 
-from .nucleotides import COMPLEMENT
+from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,9 +23,7 @@ class DNAOrigin:
         if len(self.root_sequences[0]) != len(self.root_sequences[1]):
             raise ValueError("Root sequences must have equal lengths")
 
-        expected_complement = "".join(
-            COMPLEMENT[base] for base in self.root_sequences[0]
-        )
+        expected_complement =  self.root_sequences[0].translate(COMPLEMENT_TABLE)
 
         if self.root_sequences[1] != expected_complement:
             raise ValueError("Root sequences must be complementary")
@@ -40,8 +38,6 @@ class DNAOrigin:
         if not sequence or set(sequence) - set(COMPLEMENT):
             raise ValueError("Invalid DNA sequence")
 
-        complement_sequence = "".join(
-            COMPLEMENT[base] for base in sequence
-        )
+        complement_sequence = sequence.translate(COMPLEMENT_TABLE)
 
         return cls((sequence, complement_sequence))

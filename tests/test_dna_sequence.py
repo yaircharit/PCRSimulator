@@ -58,18 +58,18 @@ def test_population_doubles_each_generation(dna):
 
 def test_dna_sequence_rejects_non_strand_members():
     with pytest.raises(TypeError):
-        DNASequence("A", "B", generation=0)
+        DNASequence("A", "B")
 
 def test_dna_sequence_rejects_different_origins(dna):
     other = DNASequence.from_sequence("ATGAAACCCTAA")
     with pytest.raises(ValueError):
-        DNASequence(dna.strand_a, other.strand_b, generation=0)
+        DNASequence(dna.strand_a, other.strand_b)
 
 def test_dna_sequence_rejects_invalid_generation(dna):
     with pytest.raises(TypeError):
-        DNASequence(dna.strand_a, dna.strand_b, generation=True)
+        DNASequence(dna.strand_a, dna.strand_b)
     with pytest.raises(ValueError):
-        DNASequence(dna.strand_a, dna.strand_b, generation=-1)
+        DNASequence(dna.strand_a, dna.strand_b)
 
 def test_str_representation_contains_generation_and_both_sequences(dna):
     rendered = repr(dna)

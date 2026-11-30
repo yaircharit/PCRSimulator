@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import count
 from random import Random
 
 from .dna_origin import DNAOrigin
 from .mutation import Mutation
-from .nucleotides import COMPLEMENT, MUTATION_POSSIBILITIES
+from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT, MUTATION_POSSIBILITIES
 
 from colorama import init, Fore, Style
 
@@ -22,35 +22,37 @@ RESET = "\033[0m"
 class DNAStrand:
     id: int
     origin: DNAOrigin
-    root_index: int
-    generation: int
+    root_index: int #should be 1 or 0
     parent: DNAStrand | None
     _mutations: tuple[Mutation, ...]
+    _mutation_history: tuple[Mutation, ...] | None = field(
+        default=None,
+        init=False,
+        repr=False,
+        compare=False,
+    )
 
     def __init__(
         self,
         origin: DNAOrigin,
-        root_index: int,
-        generation: int = 0,
+        root_index: bytes,
         parent: DNAStrand | None = None,
         mutations: tuple[Mutation, ...] = (),
     ):
-        mutations = tuple(mutations)
-
-        self.validate(
-            origin,
-            root_index,
-            generation,
-            parent,
-            mutations,
-        )
-
         object.__setattr__(self, "id", next(strand_count))
         object.__setattr__(self, "origin", origin)
         object.__setattr__(self, "root_index", root_index)
-        object.__setattr__(self, "generation", generation)
         object.__setattr__(self, "parent", parent)
         object.__setattr__(self, "_mutations", mutations)
+        object.__setattr__(self, "_mutation_history", None)
+
+        # self.validate(
+        #     self.origin,
+        #     self.root_index,
+        #     self.generation,
+        #     self.parent,
+        #     self._mutations,
+        # )
 
     @staticmethod
     def validate(
@@ -68,10 +70,6 @@ class DNAStrand:
         if root_index not in (0, 1):
             raise ValueError("root_index must be either 0 or 1")
 
-        if not isinstance(generation, int) or isinstance(generation, bool):
-            raise TypeError("generation must be an integer")
-        if generation < 0:
-            raise ValueError("generation cannot be negative")
 
         if parent is None:
             if generation != 0:
@@ -92,7 +90,9 @@ class DNAStrand:
         if generation != parent.generation + 1:
             raise ValueError("A synthesized strand must be one generation after its parent")
 
-        template_sequence = parent.complement
+        if mutations:
+            template_sequence = parent.complement
+
         positions = set()
 
         for mutation in mutations:
@@ -113,46 +113,58 @@ class DNAStrand:
             positions.add(mutation.position)
 
     @property
+    def root_sequence(self) -> str:
+        return self.origin.root_sequences[self.root_index]
+
+    @property
+    def generation(self) -> int:
+        if self.parent is None:
+            return 0
+
+        return self.parent.generation + 1
+
+    @property
     def mutations(self) -> tuple[Mutation, ...]:
         """Return all ancestral mutations in this strand's orientation."""
 
-        lineage = []
-        strand = self
-
-        while strand.parent is not None:
-            lineage.append(strand)
-            strand = strand.parent
+        if self._mutation_history is not None:
+            return self._mutation_history
 
         history = []
 
-        # Traverse from the oldest ancestor to the current strand.
-        for ancestor in reversed(lineage):
-            for mutation in ancestor._mutations:
+        if self.parent is not None:
+            
+            if self.parent.parent is not None:
+                # grandparents' mutations should be in the right orientation
+                history.extend(self.parent.parent.mutations)
+                opposite_mutations = self.parent._mutations
+            else:
+                opposite_mutations = self.parent.mutations
 
-                # Transform each mutation into the current strand's orientation.
-                if (self.generation - ancestor.generation) % 2:
-                    old_base = COMPLEMENT[mutation.old_base]
-                    new_base = COMPLEMENT[mutation.new_base]
-                else:
-                    old_base = mutation.old_base
-                    new_base = mutation.new_base
-
+            # Inherited mutations must be transformed into this strand's orientation.
+            for mutation in opposite_mutations:
                 history.append(
                     Mutation(
                         position=mutation.position,
-                        old_base=old_base,
-                        new_base=new_base,
+                        old_base=COMPLEMENT[mutation.old_base],
+                        new_base=COMPLEMENT[mutation.new_base],
                     )
                 )
 
-        return tuple(history)
+        # New mutations are already in this strand's orientation.
+        history.extend(self._mutations)
+
+        result = tuple(history)
+
+        # object.__setattr__(self, "_mutation_history", result)
+
+        return result
 
     @property
     def sequence(self) -> str:
         """Reconstruct the sequence from the original duplex and mutation history."""
 
-        root_index = self.root_index
-        sequence = list(self.origin.root_sequences[root_index])
+        sequence = list(self.root_sequence)
 
         for mutation in self.mutations:
             if sequence[mutation.position] != mutation.old_base:
@@ -167,8 +179,7 @@ class DNAStrand:
 
     @property
     def complement(self) -> str:
-        """Return the complementary DNA sequence."""
-        return "".join(COMPLEMENT[base] for base in self.sequence)
+        return self.sequence.translate(COMPLEMENT_TABLE)
 
     def synthesize(
         self,
@@ -209,7 +220,6 @@ class DNAStrand:
         return DNAStrand(
             origin=self.origin,
             root_index= 1-self.root_index,
-            generation=self.generation + 1,
             parent=self,
             mutations=tuple(new_mutations),
         )
@@ -235,21 +245,24 @@ class DNAStrand:
 
     @property
     def colored_sequence(self) -> str:
+        sequence = self.sequence
+
         mutated_positions = {
             mutation.position for mutation in self.mutations
         }
 
         codons = []
 
-        for i in range(0, len(self.sequence), 3):
+        for i in range(0, len(sequence), 3):
             codon = "".join(
                 f"{Fore.RED}{base}{Style.RESET_ALL}"
                 if j in mutated_positions else base
                 for j, base in enumerate(
-                    self.sequence[i:i + 3],
+                    sequence[i:i + 3],
                     start=i
                 )
             )
+
             codons.append(codon)
 
         return " ".join(codons)

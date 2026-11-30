@@ -16,20 +16,28 @@ class DNASequence:
     id: int
     strand_a: DNAStrand
     strand_b: DNAStrand
-    generation: int
+    parent: DNASequence | None
 
     def __init__(
         self,
         strand_a: DNAStrand,
         strand_b: DNAStrand,
-        generation: int = 0,
+        parent: DNASequence = None
     ):
-        self.validate(strand_a, strand_b, generation)
-
         object.__setattr__(self, "id", next(sequence_count))
         object.__setattr__(self, "strand_a", strand_a)
         object.__setattr__(self, "strand_b", strand_b)
-        object.__setattr__(self, "generation", generation)
+        object.__setattr__(self, "parent", parent)
+
+        self.validate(self.strand_a, self.strand_b, self.generation)
+
+
+    @property
+    def generation(self) -> int:
+        if self.parent is None:
+            return 0
+
+        return self.parent.generation + 1
 
     @staticmethod
     def validate(
@@ -40,7 +48,7 @@ class DNASequence:
         if not isinstance(strand_a, DNAStrand) or not isinstance(strand_b, DNAStrand):
             raise TypeError("A DNA sequence must contain two DNAStrand instances")
 
-        if len(strand_a.sequence) != len(strand_b.sequence):
+        if len(strand_a.root_sequence) != len(strand_b.root_sequence):
             raise ValueError("Both strands must have equal lengths")
 
         if strand_a.origin is not strand_b.origin:
@@ -51,6 +59,7 @@ class DNASequence:
 
         if generation < 0:
             raise ValueError("generation cannot be negative")
+
 
     @classmethod
     def from_sequence(cls, sequence: str) -> DNASequence:
@@ -71,7 +80,6 @@ class DNASequence:
         return cls(
             strand_a=strand_a,
             strand_b=strand_b,
-            generation=0,
         )
 
     def replicate(
@@ -89,18 +97,16 @@ class DNASequence:
         new_a = self.strand_a.synthesize(seed, mutations_number)
         new_b = self.strand_b.synthesize(seed, mutations_number)
 
-        next_generation = self.generation + 1
-
         daughter_a = DNASequence(
             strand_a=self.strand_a,
             strand_b=new_a,
-            generation=next_generation,
+            parent=self
         )
 
         daughter_b = DNASequence(
             strand_a=self.strand_b,
             strand_b=new_b,
-            generation=next_generation,
+            parent=self,
         )
 
         return daughter_a, daughter_b
@@ -110,12 +116,12 @@ class DNASequence:
         strand_a_mutations = self.strand_a.mutations
         strand_b_mutations = self.strand_b.mutations
         return (
-            f"\nDNA #{self.id}\n"
+            f"\nDNA #{self.id} (Gen {self.generation})\n"
             f"  Strand A (ID: {self.strand_a.id}, Gen: {self.strand_a.generation})\n"
             f"  > {self.strand_a.colored_sequence}  | {len(strand_a_mutations)} Mutations: {strand_a_mutations}\n"
             f'    {lines} |\n'
             f"  > {self.strand_b.colored_sequence}  | {len(strand_b_mutations)} Mutations: {strand_b_mutations}\n"
-            f"  Strand B (ID: {self.strand_b.id}, Gen: {self.strand_b.generation})\n"
+            f"  Strand B (ID: {self.strand_b.id}, Gen: {self.strand_b.generation})"
         )
 
 
@@ -138,15 +144,12 @@ def print_generation(generation: int, sequences: list[DNASequence]) -> None:
         print(sequence)
 
 
-def run_dna_sequence(rng: int = 42):
-    seed = Random(42)
+def run_dna_sequence(inital_sequence: str, generations: int = 3, mutations_per_strand: int = 1, rng: int = 42):
+    seed = Random(rng)
     
-    initial_dna = DNASequence.from_sequence("ATGTATCGCTAA")
+    initial_dna = DNASequence.from_sequence(inital_sequence)
 
     population = [initial_dna]
-
-    generations = 3
-    mutations_per_strand = 1
 
     for generation in range(generations + 1):
         print_generation(generation, population)
@@ -168,4 +171,4 @@ def run_dna_sequence(rng: int = 42):
 
 
 if __name__ == "__main__":
-    run_dna_sequence(42)
+    run_dna_sequence("ATGTATCGCTAA")

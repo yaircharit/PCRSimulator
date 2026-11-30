@@ -1,64 +1,59 @@
 # DNA Sequence Test Suite
 
-These tests target the implementation in the `Sequence` directory
+These tests cover the implementation in the `Sequence` package.
 
 ## Layout
 
-Copy the `tests/` directory and `pytest.ini` into the root of your project:
-
 ```text
-your-project/
+PCRSimulator/
+├── main.py
+├── pyproject.toml
 ├── Sequence/
 │   ├── __init__.py
-│   ├── dna_duplex.py
+│   ├── dna_origin.py
 │   ├── dna_sequence.py
 │   ├── dna_strand.py
 │   ├── mutation.py
 │   └── nucleotides.py
-├── tests/
-│   ├── conftest.py
-│   ├── test_dna_duplex.py
-│   ├── test_dna_sequence.py
-│   ├── test_dna_strand.py
-│   └── test_mutation.py
-└── pytest.ini
+└── tests/
+    ├── conftest.py
+    ├── test_dna_origin.py
+    ├── test_dna_sequence.py
+    ├── test_dna_strand.py
+    └── test_mutation.py
 ```
 
-The source package is not duplicated in this test bundle. The tests import it as `Sequence`, matching the imports in the uploaded source files.
+The tests import the source package as `Sequence`. `conftest.py` provides the
+shared `dna` fixture used by the test modules.
 
-## Run
+## Running the Tests
 
-Install pytest if needed:
-
-```bash
-python -m pip install pytest
-```
-
-From the project root:
+Install the package and test dependencies from the project root:
 
 ```bash
+python -m pip install -e ".[test]"
 python -m pytest
 ```
 
+Pytest configuration is defined in `pyproject.toml`; tests are discovered
+under the `tests/` directory.
+
 ## Coverage
 
+- `test_dna_origin.py`: DNA origin construction and validation.
 - `test_mutation.py`: mutation validation and immutability.
-- `test_dna_duplex.py`: root duplex construction and validation.
-- `test_dna_strand.py`: root identity, synthesis, mutation validation, deterministic mutation placement, ancestry reconstruction, orientation changes, and reversions.
-- `test_dna_sequence.py`: initial molecule construction, semiconservative replication, lineage identity, mismatch behavior, reproducibility, population growth, and input validation.
+- `test_dna_strand.py`: root identity, synthesis, mutation placement,
+  ancestry reconstruction, orientation changes, and reversions.
+- `test_dna_sequence.py`: initial duplex construction, replication,
+  population growth, reproducibility, mismatch behavior, and validation.
 
-The tests intentionally distinguish:
-- `DNAStrand._mutations`: mutations introduced during that strand's own synthesis.
-- `DNAStrand.mutations`: the complete inherited mutation history in the current strand's orientation, as implemented in the uploaded version.
+The tests distinguish:
 
-Some tests inspect `_mutations` because the current implementation does not expose a separate public property for newly introduced mutations.
+- `DNAStrand._mutations`: mutations introduced during that strand's own
+  synthesis.
+- `DNAStrand.mutations`: the complete inherited mutation history in the
+  current strand's orientation.
 
-## Test result against the uploaded source
+Some tests inspect `_mutations` because the implementation does not expose a
+separate public property for newly introduced mutations.
 
-The suite was run against the source files from the uploaded archive:
-
-```text
-49 passed
-```
-
-This verifies the behaviors covered by these tests; it does not establish that every biological assumption or untested edge case is correct.

@@ -1,6 +1,6 @@
 
 from dataclasses import dataclass
-
+from numpy import byte, uint16
 from .nucleotides import COMPLEMENT
 
 
@@ -8,11 +8,14 @@ from .nucleotides import COMPLEMENT
 class Mutation:
     """A single nucleotide misincorporation during strand synthesis."""
 
-    position: int
-    old_base: str
-    new_base: str
+    position: uint16 #limited to ~65k
+    old_base: byte #TODO: Store both in 1 byte
+    new_base: byte
 
     def __post_init__(self) -> None:
+        self.validate()
+
+    def validate(self) -> None:
         if not isinstance(self.position, int) or isinstance(self.position, bool):
             raise TypeError("Mutation position must be an integer")
         

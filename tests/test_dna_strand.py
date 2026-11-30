@@ -58,7 +58,6 @@ def test_mutation_history_changes_orientation_at_each_synthesis(dna):
     child = DNAStrand(
         origin=parent.origin,
         root_index=1 - parent.root_index,
-        generation=1,
         parent=parent,
         mutations=(Mutation(4, old_base, "A" if old_base != "A" else "C"),),
     )
@@ -66,7 +65,6 @@ def test_mutation_history_changes_orientation_at_each_synthesis(dna):
     grandchild = DNAStrand(
         origin=parent.origin,
         root_index=parent.root_index,
-        generation=2,
         parent=child,
         mutations=(),
     )
@@ -83,7 +81,6 @@ def test_reversion_at_same_position_is_replayed_in_order(dna):
     child = DNAStrand(
         origin=parent.origin,
         root_index=1,
-        generation=1,
         parent=parent,
         mutations=(Mutation(4, first_old, first_new),),
     )
@@ -93,7 +90,6 @@ def test_reversion_at_same_position_is_replayed_in_order(dna):
     grandchild = DNAStrand(
         origin=parent.origin,
         root_index=0,
-        generation=2,
         parent=child,
         mutations=(Mutation(4, second_old, second_new),),
     )
@@ -103,8 +99,8 @@ def test_reversion_at_same_position_is_replayed_in_order(dna):
 @pytest.mark.parametrize(
     "kwargs, error",
     [
-        ({"root_index": 2, "generation": 0, "parent": None, "mutations": ()}, ValueError),
-        ({"root_index": 0, "generation": 1, "parent": None, "mutations": ()}, ValueError),
+        ({"root_index": 2, "parent": None, "mutations": ()}, ValueError),
+        ({"root_index": 0, "parent": None, "mutations": ()}, ValueError),
     ],
 )
 def test_invalid_root_strand_metadata_raises(dna, kwargs, error):
@@ -117,7 +113,6 @@ def test_child_must_have_opposite_root_index(dna):
         DNAStrand(
             origin=parent.origin,
             root_index=parent.root_index,
-            generation=1,
             parent=parent,
         )
 
@@ -127,7 +122,6 @@ def test_child_must_share_parent_origin(dna):
         DNAStrand(
             origin=other.strand_a.origin,
             root_index=1,
-            generation=1,
             parent=dna.strand_a,
         )
 
@@ -136,7 +130,6 @@ def test_child_generation_must_follow_parent(dna):
         DNAStrand(
             origin=dna.strand_a.origin,
             root_index=1,
-            generation=2,
             parent=dna.strand_a,
         )
 
@@ -148,7 +141,6 @@ def test_child_rejects_duplicate_mutation_positions(dna):
         DNAStrand(
             origin=parent.origin,
             root_index=1,
-            generation=1,
             parent=parent,
             mutations=(Mutation(4, old, other), Mutation(4, old, "G" if old != "G" else "T")),
         )
@@ -159,7 +151,6 @@ def test_child_rejects_mutation_with_wrong_old_base(dna):
         DNAStrand(
             origin=parent.origin,
             root_index=1,
-            generation=1,
             parent=parent,
             mutations=(Mutation(4, "N" if parent.complement[4] != "N" else "A", "C"),),
         )
@@ -170,7 +161,6 @@ def test_child_rejects_mutation_outside_template(dna):
         DNAStrand(
             origin=parent.origin,
             root_index=1,
-            generation=1,
             parent=parent,
             mutations=(Mutation(len(parent.sequence), "A", "C"),),
         )

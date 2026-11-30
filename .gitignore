@@ -1,2 +1,11 @@
-/.pytest_cache
-/main.py
+*/__pycache__
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+dist/
+build/
+*.egg-info/
+.vscode/
+.idea/
+
