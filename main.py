@@ -1,5 +1,9 @@
-from Sequence import dna_sequence
+from src.Simulator import SimulationManager
 
 
-initial_sequence = "ATGTATCGCTAA"
-dna_sequence.run_dna_sequence(initial_sequence)
+if __name__ == "__main__":
+    manager = SimulationManager()
+
+    manager.generate_simulation(length=1200, generations=12, mutations_per_strand=1)
+
+    results = manager.run_simulations()

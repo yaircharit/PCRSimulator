@@ -22,7 +22,9 @@ class DNAOrigin:
 
         if len(self.root_sequences[0]) != len(self.root_sequences[1]):
             raise ValueError("Root sequences must have equal lengths")
-
+        
+        # TODO: start/stop codons
+        
         expected_complement =  self.root_sequences[0].translate(COMPLEMENT_TABLE)
 
         if self.root_sequences[1] != expected_complement:

@@ -2,8 +2,7 @@ from random import Random
 
 import pytest
 
-from Sequence.dna_strand import DNAStrand
-from Sequence.mutation import Mutation
+from src.Sequence import DNAStrand, Mutation
 
 def test_initial_strands_represent_opposite_roots(dna):
     assert dna.strand_a.root_index == 0

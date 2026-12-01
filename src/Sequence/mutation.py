@@ -1,6 +1,8 @@
 
 from dataclasses import dataclass
 from numpy import byte, uint16
+
+from src.Simulator.output_config import OutputConfig
 from .nucleotides import COMPLEMENT
 
 
@@ -13,7 +15,8 @@ class Mutation:
     new_base: byte
 
     def __post_init__(self) -> None:
-        self.validate()
+        if OutputConfig.DEEP_VALIDATION:
+            self.validate()
 
     def validate(self) -> None:
         if not isinstance(self.position, int) or isinstance(self.position, bool):

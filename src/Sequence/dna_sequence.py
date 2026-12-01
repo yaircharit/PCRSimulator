@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import count
-from random import Random
+from random import Random, random
+
+from .sequence_generator import SequenceGenerator
 
 from .dna_origin import DNAOrigin
 from .dna_strand import DNAStrand
-
+from src.Simulator.output_config import OutputConfig
 
 sequence_count = count()
-
 
 @dataclass(frozen=True, slots=True, init=False)
 class DNASequence:
@@ -29,7 +30,8 @@ class DNASequence:
         object.__setattr__(self, "strand_b", strand_b)
         object.__setattr__(self, "parent", parent)
 
-        self.validate(self.strand_a, self.strand_b, self.generation)
+        if OutputConfig.DEEP_VALIDATION:
+            self.validate(self.strand_a, self.strand_b, self.generation)
 
 
     @property
@@ -82,9 +84,19 @@ class DNASequence:
             strand_b=strand_b,
         )
 
+    @classmethod
+    def generate_random(cls,length: int, allow_internal_stop_codons: bool = False, start_codon: bool = False, stop_codon: bool = False, rng: Random | None = None) -> str:
+        """Generate a random DNA sequence of a given length."""
+        return cls.from_sequence(
+            SequenceGenerator.generate_random_sequence(length, 
+                                                       allow_internal_stop_codons, 
+                                                       start_codon, 
+                                                       stop_codon, 
+                                                       rng))
+
     def replicate(
         self,
-        seed: Random,
+        rng: Random,
         mutations_number: int = 1,
     ) -> tuple[DNASequence, DNASequence]:
         """
@@ -94,8 +106,8 @@ class DNASequence:
         complementary strand.
         """
 
-        new_a = self.strand_a.synthesize(seed, mutations_number)
-        new_b = self.strand_b.synthesize(seed, mutations_number)
+        new_a = self.strand_a.synthesize(rng, mutations_number)
+        new_b = self.strand_b.synthesize(rng, mutations_number)
 
         daughter_a = DNASequence(
             strand_a=self.strand_a,
@@ -110,6 +122,8 @@ class DNASequence:
         )
 
         return daughter_a, daughter_b
+
+    
 
     def __str__(self) -> str:
         lines = '||| ' * (len(self.strand_a.sequence)//3)
@@ -142,33 +156,3 @@ def print_generation(generation: int, sequences: list[DNASequence]) -> None:
     
     for sequence in sequences:
         print(sequence)
-
-
-def run_dna_sequence(inital_sequence: str, generations: int = 3, mutations_per_strand: int = 1, rng: int = 42):
-    seed = Random(rng)
-    
-    initial_dna = DNASequence.from_sequence(inital_sequence)
-
-    population = [initial_dna]
-
-    for generation in range(generations + 1):
-        print_generation(generation, population)
-
-        if generation == generations:
-            break
-
-        next_generation = []
-
-        for dna in population:
-            daughter_a, daughter_b = dna.replicate(
-                seed=seed,
-                mutations_number=mutations_per_strand,
-            )
-
-            next_generation.extend((daughter_a, daughter_b))
-
-        population = next_generation
-
-
-if __name__ == "__main__":
-    run_dna_sequence("ATGTATCGCTAA")

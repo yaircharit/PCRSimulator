@@ -2,7 +2,7 @@ from random import Random
 
 import pytest
 
-from Sequence.dna_sequence import DNASequence
+from src.Sequence import DNASequence
 
 def test_from_sequence_creates_initial_duplex(dna):
     assert dna.generation == 0

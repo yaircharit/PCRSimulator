@@ -7,6 +7,9 @@ from random import Random
 from .dna_origin import DNAOrigin
 from .mutation import Mutation
 from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT, MUTATION_POSSIBILITIES
+from .codons import translate_sequence
+
+from src.Simulator.output_config import OutputConfig
 
 from colorama import init, Fore, Style
 
@@ -46,13 +49,8 @@ class DNAStrand:
         object.__setattr__(self, "_mutations", mutations)
         object.__setattr__(self, "_mutation_history", None)
 
-        # self.validate(
-        #     self.origin,
-        #     self.root_index,
-        #     self.generation,
-        #     self.parent,
-        #     self._mutations,
-        # )
+        if OutputConfig.DEEP_VALIDATION:
+            self.validate(self.origin, self.root_index, self.generation, self.parent, self._mutations)
 
     @staticmethod
     def validate(
@@ -117,6 +115,17 @@ class DNAStrand:
         return self.origin.root_sequences[self.root_index]
 
     @property
+    def root_protein(self) -> str:
+        return translate_sequence(self.root_sequence)
+
+    @property
+    def ancestor(self) -> DNAStrand:
+        """Return the root strand of this strand's origin."""
+        if self.parent is None:
+            return self
+        return self.parent.ancestor
+
+    @property
     def generation(self) -> int:
         if self.parent is None:
             return 0
@@ -156,7 +165,7 @@ class DNAStrand:
 
         result = tuple(history)
 
-        # object.__setattr__(self, "_mutation_history", result)
+        object.__setattr__(self, "_mutation_history", result)
 
         return result
 
@@ -183,32 +192,32 @@ class DNAStrand:
 
     def synthesize(
         self,
-        seed: Random,
+        rng: Random,
         mutations_number: int = 0,
     ) -> DNAStrand:
         """Synthesize a complementary strand with new mutations."""
 
-        if not isinstance(seed, Random):
-            raise TypeError("seed must be an instance of random.Random")
+        if not isinstance(rng, Random):
+            raise TypeError("rng must be an instance of random.Random")
 
         if not isinstance(mutations_number, int) or isinstance(mutations_number, bool):
             raise TypeError("mutations_number must be an integer")
 
         template_sequence = self.complement
 
-        # Exclude the first and last codons.
-        eligible_positions = range(3, len(template_sequence) - 3)
+        #TODO: Exclude the first and last codons? should be 3 on either side
+        eligible_positions = range(0, len(template_sequence) - 0)
 
         if not 0 <= mutations_number <= len(eligible_positions):
             raise ValueError("Invalid mutation count")
 
         new_mutations = []
-        positions = seed.sample(eligible_positions, mutations_number)
+        positions = rng.sample(eligible_positions, mutations_number)
 
         for position in positions:
             old_base = template_sequence[position]
-            new_base = seed.choice(MUTATION_POSSIBILITIES[old_base])
-
+            new_base = rng.choice(MUTATION_POSSIBILITIES[old_base])
+            # TODO: What to do if new codon is a stop codon?
             new_mutations.append(
                 Mutation(
                     position=position,
@@ -223,6 +232,46 @@ class DNAStrand:
             parent=self,
             mutations=tuple(new_mutations),
         )
+
+    @property
+    def protein(self) -> str:
+        return translate_sequence(self.sequence)
+
+    @property
+    def nucleotide_differences(self) -> list[tuple[int, str, str]]:
+        """Return the list of nucleotide differences between this strand and its parent."""
+        if self.parent is None:
+            return []
+
+        differences = []
+        for i, (a, b) in enumerate(zip(self.sequence, self.root_sequence)):
+            if a != b:
+                differences.append((i, a, b))
+
+        return differences
+
+    @property
+    def number_of_different_bases(self) -> int:
+        """Return the number of different bases between this strand and its parent."""
+        return len(self.nucleotide_differences)
+
+    @property
+    def amino_acid_differences(self) -> list[tuple[int, str, str]]:
+        """Return the list of amino acid differences between this strand and its parent."""
+        if self.parent is None:
+            return []
+        #TODO: save in cache protein??
+        differences = []
+        for i, (a, b) in enumerate(zip(self.protein, self.root_protein)):
+            if a != b:
+                differences.append((i, a, b))
+
+        return differences
+
+    @property
+    def number_of_different_amino_acids(self) -> int:
+        """Return the number of different amino acids between this strand and its parent."""
+        return len(self.amino_acid_differences) 
 
     def __str__(self) -> str:
         return (

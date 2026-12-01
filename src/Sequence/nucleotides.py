@@ -11,8 +11,5 @@ MUTATION_POSSIBILITIES = {
 }
 
 COMPLEMENT_TABLE = str.maketrans({
-    "A": "T",
-    "T": "A",
-    "C": "G",
-    "G": "C",
+    old: new for old, new in COMPLEMENT.items()
 })

@@ -1,5 +1,5 @@
 import pytest
-from Sequence.dna_origin import DNAOrigin
+from src.Sequence import DNAOrigin
 
 def test_from_sequence_builds_complementary_roots():
     duplex = DNAOrigin.from_sequence("ATGC")
