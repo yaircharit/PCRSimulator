@@ -4,7 +4,7 @@ from typing import Iterable
 from datetime import datetime
 
 from src.Sequence import DNASequence
-from .output_config import OUTPUT_DIR, COLUMNS
+from .output_config import OutputConfig
 
 
 class SimulationLogger:
@@ -13,7 +13,7 @@ class SimulationLogger:
 	timestamp_format = "%Y%m%d_%H%M%S"
 	timestamp: str
 
-	def __init__(self, output_dir: str | Path = OUTPUT_DIR) -> None:
+	def __init__(self, output_dir: str | Path = OutputConfig.OUTPUT_DIR) -> None:
 		self.timestamp = datetime.now().strftime(self.timestamp_format)
 		self.output_dir = Path(output_dir) / self.timestamp
 
@@ -43,7 +43,7 @@ class SimulationLogger:
 		mode = "a" if append else "w"
 
 		with path.open(mode, newline="", encoding="utf-8") as csv_file:
-			writer = csv.DictWriter(csv_file, fieldnames=COLUMNS)
+			writer = csv.DictWriter(csv_file, fieldnames=OutputConfig.COLUMNS)
 			if write_header:
 				writer.writeheader()
 

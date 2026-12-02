@@ -1,4 +1,4 @@
-from src.Simulator import SimulationManager
+from src.Simulator.simulations_manager import SimulationManager
 
 
 if __name__ == "__main__":
