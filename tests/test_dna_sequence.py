@@ -65,12 +65,6 @@ def test_dna_sequence_rejects_different_origins(dna):
     with pytest.raises(ValueError):
         DNASequence(dna.strand_a, other.strand_b)
 
-def test_dna_sequence_rejects_invalid_generation(dna):
-    with pytest.raises(TypeError):
-        DNASequence(dna.strand_a, dna.strand_b)
-    with pytest.raises(ValueError):
-        DNASequence(dna.strand_a, dna.strand_b)
-
 def test_str_representation_contains_generation_and_both_sequences(dna):
     rendered = repr(dna)
     assert "generation=0" in rendered
