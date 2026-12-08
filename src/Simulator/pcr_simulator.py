@@ -14,6 +14,7 @@ class PCRSimulator:
 
 	mutations_per_strand: int # Number of mutations to introduce per strand during replication
 
+	seed: int | None # Optional seed for reproducibility
 	_random: Random # Random number generator for reproducibility
 	history: list[list[DNASequence]] # history of DNA populations, one list per generation
 	
@@ -24,14 +25,15 @@ class PCRSimulator:
 		self,
 		initial_sequence: str, # Can represent either the sequence itself or the desired length of the randomly generated sequence
 		mutations_per_strand: int = 1,
-		rng: Random | None = None,
-
+		seed: int | None = None,
 	) -> None:
 		# TODO: add validations for initial_sequence length
-		
-		self._random = rng if rng is not None else Random()
-		self.mutations_per_strand = mutations_per_strand
+		self.seed = seed if seed is not None else Random().randint(0, 2**32 - 1)
 
+		self._random = Random(self.seed)
+		self.mutations_per_strand = mutations_per_strand
+		self.initial_sequence = initial_sequence
+		
 		self.initial_dna = DNASequence.from_sequence(initial_sequence)
 
 		self.history: list[list[DNASequence]] = [[self.initial_dna]]
@@ -68,6 +70,13 @@ class PCRSimulator:
 		if not isinstance(required_generations, int) or required_generations < 0:
 			raise ValueError("required_generations must be a non-negative integer")
 
+		self.logger.log_simulation_config(
+			seed=self.seed,
+			initial_sequence=self.initial_sequence,
+			generations=required_generations,
+			number_of_mutations_per_strand=self.mutations_per_strand,
+			mutation_distribution=None,  # Replace with actual mutation distribution if available
+		)
 		self.log_population()
 
 		for i in range(required_generations):

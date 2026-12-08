@@ -115,7 +115,7 @@ class DNAStrand:
 
     @property
     def root_sequence(self) -> str:
-        return self.origin.root_sequences[self.root_index]
+        return self.origin[self.root_index]
 
     @property
     def root_protein(self) -> str:

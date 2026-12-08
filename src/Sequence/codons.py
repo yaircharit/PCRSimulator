@@ -23,6 +23,15 @@ STOP_CODONS = ["TAA", "TAG", "TGA"]
 
 NON_STOP_CODONS = [codon for codon in CODONS_TABLE.keys() if codon not in STOP_CODONS]
 
+AMINO_ACIDS = {
+    "A": "Ala", "R": "Arg", "N": "Asn",
+    "D": "Asp", "C": "Cys", "Q": "Gln",
+    "E": "Glu", "G": "Gly", "H": "His",
+    "I": "Ile", "L": "Leu", "K": "Lys",
+    "M": "Met", "F": "Phe", "P": "Pro",
+    "S": "Ser", "T": "Thr", "W": "Trp",
+    "Y": "Tyr", "V": "Val",
+}
 
 def translate_codon(codon: str) -> str:
     """Translate a codon (3 nucleotides) into its corresponding amino acid."""

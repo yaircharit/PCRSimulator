@@ -30,6 +30,11 @@ class DNAOrigin:
         if self.root_sequences[1] != expected_complement:
             raise ValueError("Root sequences must be complementary")
 
+    def __getitem__(self, key):
+        if isinstance(key,str):
+            key = int(key)
+        return self.root_sequences[key]
+
     @classmethod
     def from_sequence(cls, sequence: str) -> DNAOrigin:
         """Create the original duplex from one DNA sequence."""

@@ -1,5 +1,7 @@
 
+from __future__ import annotations
 from dataclasses import dataclass
+from typing import Iterable
 from numpy import byte, uint16
 
 from src.Simulator.output_config import OutputConfig
@@ -11,8 +13,8 @@ class Mutation:
     """A single nucleotide misincorporation during strand synthesis."""
 
     position: uint16 #limited to ~65k
-    old_base: byte #TODO: Store both in 1 byte
-    new_base: byte
+    old_base: str #TODO: Store both in 1 byte
+    new_base: str
 
     def __post_init__(self) -> None:
         if OutputConfig.DEEP_VALIDATION:
@@ -31,5 +33,22 @@ class Mutation:
         if self.old_base == self.new_base:
             raise ValueError("A mutation must change the nucleotide")
 
-    def __repr__(self):
+    @classmethod
+    def from_string(cls, mutation_str: str, delimiter: str = ",") -> "Mutation":
+        """Create a Mutation instance from a string representation."""
+        try:
+            position_str, old_base, new_base = map(str.strip, mutation_str.split(delimiter))
+            position = int(position_str)
+            return cls(position=position, old_base=old_base, new_base=new_base)
+        except Exception as e:
+            raise ValueError(f"Invalid mutation string format: {mutation_str}") from e
+
+    @staticmethod
+    def to_string(mutations: Iterable[Mutation]) -> str:
+        return ";".join(map(repr, mutations))
+
+    def __str__(self):
         return f'[{self.position}]: {self.old_base} -> {self.new_base}'
+
+    def __repr__(self):
+        return f'{self.position},{self.old_base},{self.new_base}'

@@ -1,8 +1,10 @@
 import csv
+import json
 from pathlib import Path
 from typing import Iterable
 from datetime import datetime
 
+from src.Sequence.mutation import Mutation
 from src.Sequence import DNASequence
 from .output_config import OutputConfig
 
@@ -51,22 +53,14 @@ class SimulationLogger:
 				for strand in (sequence.strand_a, sequence.strand_b):
 					mutations = list(getattr(strand, "mutations", ()) or ())
 					parent = self._parent_strand(strand)
-					# new_mutations = list(getattr(strand, "_mutations", ()) or ())
-
 
 					writer.writerow({
 						"Molecule ID": getattr(sequence, "id", ""),
 						"Strand ID": getattr(strand, "id", ""),
 						"Parent Strand ID": getattr(parent, "id", "-"),
 						"generation": getattr(strand, "generation", strand.generation),
-						"root index": getattr(strand, "root_index", ""),
-						"different bases": getattr(strand, "number_of_different_bases", 0),
-						"different amino acids": getattr(strand, "number_of_different_amino_acids", 0),
-						"Protein Sequence": getattr(strand, "protein", ""),
-						"number of mutations": len(mutations),
-						"Sequence": getattr(strand, "sequence", ""),
-						# "new mutations": "; ".join(map(str, new_mutations)),
-						"all mutations": "; ".join(map(str, mutations)),
+						"Origin Strand ID": getattr(strand, "root_index", "-"),
+						"mutations": Mutation.to_string(mutations),
 					})
 		return path
 
@@ -77,3 +71,20 @@ class SimulationLogger:
 			if parent is not None and hasattr(parent, "id"):
 				return parent
 		return None
+
+	def log_simulation_config(self, seed, initial_sequence, generations, number_of_mutations_per_strand, mutation_distribution) -> Path:
+		
+		path = self.output_dir / f"{self.timestamp}_simulation_config.json"
+		path.parent.mkdir(parents=True, exist_ok=True)
+
+		config = {
+			"seed": seed,
+			"initial_sequence": initial_sequence,
+			"generations": generations,
+			"number_of_mutations_per_strand": number_of_mutations_per_strand,
+			"mutation_distribution": mutation_distribution,
+			}
+
+		with path.open("w", newline="", encoding="utf-8") as config_file:
+			json.dump(config, config_file, indent=4)
+

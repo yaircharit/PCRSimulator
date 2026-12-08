@@ -12,7 +12,7 @@ class SequenceGenerator:
         allow_internal_stop_codons: bool = False,
         start_codon: bool = False,
         stop_codon: bool = False,
-        rng: Random | None = None,
+        seed: int | None = None,
     ) -> str:
         if not isinstance(length, int) or length < 0:
             raise ValueError("length must be a non-negative integer")
@@ -20,8 +20,9 @@ class SequenceGenerator:
         if length % 3 != 0:
             raise ValueError("length must be divisible by 3")
 
-        if rng is None:
-            rng = Random()
+        if seed is None:
+            seed = Random().randint(0, 2**32 - 1)
+        rng = Random(seed)
 
         internal_length = length - 3 * (start_codon + stop_codon)
         if internal_length < 0:
