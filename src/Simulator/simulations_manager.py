@@ -19,19 +19,19 @@ class SimulationManager:
     def initial_sequences(self) -> list[str]:
         return [sim.initial_dna.strand_a.sequence for sim in self.simulations]
 
-    def add_simulation(self, initial_sequence: str, generations: int = 10, mutations_per_strand: int = 1) -> PCRSimulator:
-        sim = PCRSimulator(initial_sequence, generations, mutations_per_strand, self._random)
+    def add_simulation(self, initial_sequence: str, mutations_per_strand: int = 1) -> PCRSimulator:
+        sim = PCRSimulator(initial_sequence, mutations_per_strand, self._random)
         self.simulations.append(sim)
         return sim
 
-    def generate_simulation(self, length: int, generations: int = 10, mutations_per_strand: int = 1) -> PCRSimulator:
+    def generate_simulation(self, length: int, mutations_per_strand: int = 1) -> PCRSimulator:
         initial_sequence = SequenceGenerator.generate_random_sequence(length, self._random)
 
-        return self.add_simulation(initial_sequence, generations, mutations_per_strand)
+        return self.add_simulation(initial_sequence, mutations_per_strand)
 
-    def run_simulations(self) -> list[list[PCRSimulator]]:
+    def run_simulations(self, required_generations: int = 12) -> list[list[PCRSimulator]]:
         results = []
         for sim in self.simulations:
-            result = sim.run()
+            result = sim.run(required_generations)
             results.append(sim)
         return results

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from random import Random
 
 from src.Analyzer import SimulationAnalyzer
@@ -11,7 +12,6 @@ from .simulation_logger import SimulationLogger
 class PCRSimulator:
 	"""Manage a DNA population and replicate it one generation at a time."""
 
-	generations: int # Number of generations to simulate
 	mutations_per_strand: int # Number of mutations to introduce per strand during replication
 
 	_random: Random # Random number generator for reproducibility
@@ -23,7 +23,6 @@ class PCRSimulator:
 	def __init__(
 		self,
 		initial_sequence: str, # Can represent either the sequence itself or the desired length of the randomly generated sequence
-		generations: int = 10,
 		mutations_per_strand: int = 1,
 		rng: Random | None = None,
 
@@ -31,7 +30,6 @@ class PCRSimulator:
 		# TODO: add validations for initial_sequence length
 		
 		self._random = rng if rng is not None else Random()
-		self.generations = generations
 		self.mutations_per_strand = mutations_per_strand
 
 		self.initial_dna = DNASequence.from_sequence(initial_sequence)
@@ -64,18 +62,21 @@ class PCRSimulator:
 		self.history.append(next_generation)
 		return next_generation
 
-	def run(self) -> list[list[DNASequence]]:
+	def run(self, required_generations: int = 12) -> list[list[DNASequence]]:
 		"""Run until the configured generation count is reached."""
 
-		if not isinstance(self.generations, int) or isinstance(self.generations, bool) or self.generations < 0:
-			raise ValueError("generations must be a non-negative integer")
+		if not isinstance(required_generations, int) or required_generations < 0:
+			raise ValueError("required_generations must be a non-negative integer")
 
-		self.logger.log_generation(self.population)
+		self.log_population()
 
-		for i in range(self.generations):
+		for i in range(required_generations):
 			self.step()
-			self.logger.log_generation(self.population)
+			self.log_population()
 
 		self.analyzer.analyze()
 
 		return self.history
+
+	def log_population(self) -> Path:
+		return self.logger.log_generation(self.population,self.generation)

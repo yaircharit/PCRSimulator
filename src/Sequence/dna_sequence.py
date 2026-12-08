@@ -72,11 +72,13 @@ class DNASequence:
         strand_a = DNAStrand(
             origin=origin,
             root_index=0,
+            generation=0
         )
 
         strand_b = DNAStrand(
             origin=origin,
             root_index=1,
+            generation=0
         )
 
         return cls(
@@ -106,8 +108,9 @@ class DNASequence:
         complementary strand.
         """
 
-        new_a = self.strand_a.synthesize(rng, mutations_number)
-        new_b = self.strand_b.synthesize(rng, mutations_number)
+        new_a = self.strand_a.synthesize(rng,self.generation + 1, mutations_number)
+        new_b = self.strand_b.synthesize(rng,self.generation + 1, mutations_number)
+
 
         daughter_a = DNASequence(
             strand_a=self.strand_a,

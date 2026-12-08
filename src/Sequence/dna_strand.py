@@ -27,6 +27,7 @@ class DNAStrand:
     origin: DNAOrigin
     root_index: int #should be 1 or 0
     parent: DNAStrand | None
+    generation: int
     _mutations: tuple[Mutation, ...]
     _mutation_history: tuple[Mutation, ...] | None = field(
         default=None,
@@ -39,12 +40,14 @@ class DNAStrand:
         self,
         origin: DNAOrigin,
         root_index: bytes,
+        generation: int = 0,
         parent: DNAStrand | None = None,
         mutations: tuple[Mutation, ...] = (),
     ):
         object.__setattr__(self, "id", next(strand_count))
         object.__setattr__(self, "origin", origin)
         object.__setattr__(self, "root_index", root_index)
+        object.__setattr__(self, "generation", generation)
         object.__setattr__(self, "parent", parent)
         object.__setattr__(self, "_mutations", mutations)
         object.__setattr__(self, "_mutation_history", None)
@@ -85,8 +88,8 @@ class DNAStrand:
         if root_index != 1 - parent.root_index:
             raise ValueError("A synthesized strand must have the opposite root index")
 
-        if generation != parent.generation + 1:
-            raise ValueError("A synthesized strand must be one generation after its parent")
+        if generation <= parent.generation:
+            raise ValueError(f"A synthesized strand generation must be bigger than its parent's ({generation} <= {parent.generation})")
 
         if mutations:
             template_sequence = parent.complement
@@ -124,13 +127,6 @@ class DNAStrand:
         if self.parent is None:
             return self
         return self.parent.ancestor
-
-    @property
-    def generation(self) -> int:
-        if self.parent is None:
-            return 0
-
-        return self.parent.generation + 1
 
     @property
     def mutations(self) -> tuple[Mutation, ...]:
@@ -193,6 +189,7 @@ class DNAStrand:
     def synthesize(
         self,
         rng: Random,
+        generation: int,
         mutations_number: int = 0,
     ) -> DNAStrand:
         """Synthesize a complementary strand with new mutations."""
@@ -229,6 +226,7 @@ class DNAStrand:
         return DNAStrand(
             origin=self.origin,
             root_index= 1-self.root_index,
+            generation=generation,
             parent=self,
             mutations=tuple(new_mutations),
         )

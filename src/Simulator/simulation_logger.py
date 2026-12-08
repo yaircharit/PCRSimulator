@@ -58,7 +58,7 @@ class SimulationLogger:
 						"Molecule ID": getattr(sequence, "id", ""),
 						"Strand ID": getattr(strand, "id", ""),
 						"Parent Strand ID": getattr(parent, "id", "-"),
-						"generation": getattr(strand, "generation", sequence.generation),
+						"generation": getattr(strand, "generation", strand.generation),
 						"root index": getattr(strand, "root_index", ""),
 						"different bases": getattr(strand, "number_of_different_bases", 0),
 						"different amino acids": getattr(strand, "number_of_different_amino_acids", 0),
