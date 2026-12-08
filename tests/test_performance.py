@@ -5,6 +5,8 @@ from random import Random
 
 import pytest
 
+from src.Simulator.simulations_manager import SimulationManager
+from src.Simulator.pcr_simulator import PCRSimulator
 from src.Sequence import DNASequence
 from src.Simulator.output_config import OutputConfig
 
@@ -14,12 +16,9 @@ from src.Simulator.output_config import OutputConfig
 def test_replication_performance(sequence_length: int, generations: int, mutations_number: int, seed: int) -> None:
     OutputConfig.DEEP_VALIDATION = True  # Disable deep validation for performance testing
 
-    rng = Random(seed)  # Use a fixed seed for reproducibility
-    population = [DNASequence.generate_random(sequence_length, 
-                                              start_codon=False, 
-                                              stop_codon=False, 
-                                              rng=rng)]  # Start with a single random sequence
-
+    manager = SimulationManager()
+    
+    sim = manager.generate_simulation(length=sequence_length, mutations_per_strand=mutations_number,seed=seed)
     tracemalloc.start()
 
     print("\n")
@@ -42,18 +41,7 @@ def test_replication_performance(sequence_length: int, generations: int, mutatio
 
     try:
         for generation in range(generations + 1):
-
-            if generation > 0:
-                next_population = []
-
-                for molecule in population:
-                    daughters = molecule.replicate(
-                        rng=rng,
-                        mutations_number=mutations_number,
-                    )
-                    next_population.extend(daughters)
-
-                population = next_population
+            sim.step()
 
             elapsed = time.perf_counter() - previous_time
             previous_time = time.perf_counter()
@@ -62,15 +50,15 @@ def test_replication_performance(sequence_length: int, generations: int, mutatio
 
             print(
                 f"{generation:<12}"
-                f"{len(population) * 2:<15}"
+                f"{len(sim.population) * 2:<15}"
                 f"{elapsed:<15.4f}"
                 f"{current_memory / 1024**2:<15.2f}"
                 f"{peak_memory / 1024**2:<15.2f}"
-                f"{current_memory / 1024 / (len(population) * 2):<15.4f}"
+                f"{current_memory / 1024 / (len(sim.population) * 2):<15.4f}"
             )
 
             # Basic correctness check alongside the benchmark.
-            assert len(population) == 2 ** generation
+            assert len(sim.population) == 2 ** sim.generation
 
     finally:
         tracemalloc.stop()

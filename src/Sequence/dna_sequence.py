@@ -87,7 +87,7 @@ class DNASequence:
         )
 
     @classmethod
-    def generate_random(cls,length: int, allow_internal_stop_codons: bool = False, start_codon: bool = False, stop_codon: bool = False, rng: Random | None = None) -> str:
+    def generate_random(cls,length: int, allow_internal_stop_codons: bool = False, start_codon: bool = False, stop_codon: bool = False, rng: Random | None = None) -> DNASequence:
         """Generate a random DNA sequence of a given length."""
         return cls.from_sequence(
             SequenceGenerator.generate_random_sequence(length, 

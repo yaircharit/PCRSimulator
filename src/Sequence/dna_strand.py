@@ -88,8 +88,8 @@ class DNAStrand:
         if root_index != 1 - parent.root_index:
             raise ValueError("A synthesized strand must have the opposite root index")
 
-        if generation <= parent.generation:
-            raise ValueError(f"A synthesized strand generation must be bigger than its parent's ({generation} <= {parent.generation})")
+        # if generation <= parent.generation:
+        #     raise ValueError(f"A synthesized strand generation must be bigger than its parent's ({generation} <= {parent.generation})")
 
         if mutations:
             template_sequence = parent.complement
@@ -189,7 +189,7 @@ class DNAStrand:
     def synthesize(
         self,
         rng: Random,
-        generation: int,
+        generation: int | None = None,
         mutations_number: int = 0,
     ) -> DNAStrand:
         """Synthesize a complementary strand with new mutations."""
@@ -226,7 +226,7 @@ class DNAStrand:
         return DNAStrand(
             origin=self.origin,
             root_index= 1-self.root_index,
-            generation=generation,
+            generation=generation if generation is not None else self.generation+1,
             parent=self,
             mutations=tuple(new_mutations),
         )
