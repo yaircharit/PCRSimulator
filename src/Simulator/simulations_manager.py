@@ -1,35 +1,37 @@
+from copy import deepcopy
 from random import Random
 
+from src.Analyzer.simulation_analyzer import SimulationAnalyzer
+from src.Simulator.simulation_config import SimulationConfig, get_now_timestamp
+from src.Simulator.simulation_logger import SimulationLogger
+
 from .pcr_simulator import PCRSimulator
-from src.Sequence import SequenceGenerator
 
 
 class SimulationManager:
 
-    generations: int
-    mutations_per_strand: int
-    simulations: list[PCRSimulator]
+    seed: int
+    _random: Random
+    timestamp: str
     
-    def __init__(self) -> None:
-        self.simulations: list[PCRSimulator] = []
+    def __init__(self, seed: int | None = None) -> None:
+        self.seed = seed if seed is not None else Random().randint(0, 2**32 - 1)
+        self._random = Random(self.seed)
+        self.timestamp = get_now_timestamp()
 
-    @property
-    def initial_sequences(self) -> list[str]:
-        return [sim.initial_dna.strand_a.sequence for sim in self.simulations]
+    def run(self, config: SimulationConfig, repetitions: int = 10) -> None:
+        
+        logger = SimulationLogger(f'{self.timestamp}')
+        analayzer = SimulationAnalyzer()
+        new_config = deepcopy(config)
 
-    def add_simulation(self, initial_sequence: str, mutations_per_strand: int = 1, seed: int | None = None) -> PCRSimulator:
-        sim = PCRSimulator(initial_sequence, mutations_per_strand, seed)
-        self.simulations.append(sim)
-        return sim
+        for i in range(repetitions):
+            if config.seed is None:
+                new_config.set_seed(self._random)
 
-    def generate_simulation(self, length: int, mutations_per_strand: int = 1, seed: int | None = None) -> PCRSimulator:
-        initial_sequence = SequenceGenerator.generate_random_sequence(length, seed)
+            sim = PCRSimulator(new_config)
+            sim.run()
 
-        return self.add_simulation(initial_sequence, mutations_per_strand, seed)
-
-    def run_simulations(self, required_generations: int = 12) -> list[list[PCRSimulator]]:
-        results = []
-        for sim in self.simulations:
-            result = sim.run(required_generations)
-            results.append(sim)
-        return results
+            log_path = logger.log_population(sim)
+            analayzer.analyze(log_path)
+        

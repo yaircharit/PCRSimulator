@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 
+from src.Simulator.simulation_config import SimulationConfig
 from src.Analyzer.analayzer_strand import AnalyzerStrand
 from src.Analyzer.analayzer_config import AnalyzerConfig
 from src.Sequence.dna_origin import DNAOrigin
@@ -12,56 +13,49 @@ from src.Sequence.mutation import Mutation
 class SimulationAnalyzer:
     """Analyze the final generation of a DNA simulation."""
 
-    def __init__(self, simulation_dir: str | Path):
-        self.simulation_dir = Path(simulation_dir)
-        self.generations_dir = self.simulation_dir / "generations"
-        self.output_dir = self.simulation_dir
+    def __init__(self):
+        pass
 
-    def analyze(self):
-        path = self.output_dir / 'strands.csv'
-        if not path.exists():
-            self.analyze_raw_data()
-        self.plot_aa_differences()
+    def analyze(self, path: Path):
+
+        analyzed_path = path.parent / path.name.replace('_RAW','')
+        
+        if path.exists() and path.name.find('_RAW.csv') != -1 and not analyzed_path.exists():
+            analyzed_path = self.analyze_raw_data(path)
+
+        self.plot_aa_differences(analyzed_path)
 
 
-    def load_generation(self, generation: int = -1) -> pd.DataFrame:
+    def load_generation(self, path: Path) -> pd.DataFrame:
         """Load the CSV belonging to a specific generation."""
 
-        files = list(self.generations_dir.glob("*generation_*.csv"))
+        return pd.read_csv(path)
 
-        if not files:
-            raise FileNotFoundError("No generation CSV files found.")
-
-        file = max(
-            files,
-            key=lambda p: int(p.stem.split("_")[generation])
-        )
-
-        return pd.read_csv(file)
-
-    def load_config(self) -> dict:
+    def load_config(self,path: Path) -> SimulationConfig:
         """Load the simulation configuration from the config CSV."""
 
-        config_file = next(self.simulation_dir.glob("*simulation_config.json"),None)
-
-        if not config_file or not config_file.exists():
+        if not path or not path.exists():
             raise FileNotFoundError("Simulation config JSON not found.")
 
-        with open(config_file, mode="r", newline="") as f:
-            return json.load(f)
+        with open(path, mode="r", newline="") as f:
+            return SimulationConfig(**json.load(f))
 
-    def analyze_raw_data(self) -> None:
-        """Run all analysis procedures."""
+    def analyze_raw_data(self, path: Path) -> Path:
+        """Run all analysis procedures. 
+        path is the absolute path of a RAW csv file with simulation config in the same folder.
+        """
+        
+        config_file_path = path.parent / f'{path.parent.name}_simulation_config.json' 
+        config = self.load_config(config_file_path)
 
-        config = self.load_config()
-        df = self.load_generation()
+        df = self.load_generation(path)
 
-        initial_sequence = config.get("initial_sequence", "")
+        initial_sequence = config.initial_sequence
         origin = DNAOrigin.from_sequence(initial_sequence)
 
-        path = self.output_dir / "strands.csv"
+        output_path = path.parent / f'{path.name.replace('_RAW','')}'
 
-        with path.open(mode="w", newline="") as file:
+        with output_path.open(mode="w", newline="") as file:
             writer = csv.DictWriter(file, fieldnames=AnalyzerConfig.COLUMNS)
 
             writer.writeheader()
@@ -88,19 +82,20 @@ class SimulationAnalyzer:
                     "sequence": strand.sequence,
                     "mutations": Mutation.to_string(strand.mutations)
                 })
+        return output_path
 
-    def load_data(self) -> pd.DataFrame:
-        path = self.output_dir / 'strands.csv'
+    def load_data(self, path: Path) -> pd.DataFrame:
+
         if not path or not path.exists():
             raise FileNotFoundError("Extended data file was not found.")
 
         return pd.read_csv(path)
     
 
-    def plot_aa_differences(self) -> None:
+    def plot_aa_differences(self, path: Path) -> None:
         """Plot sequence count grouped by amino acid differences."""
 
-        df = self.load_data()
+        df = self.load_data(path)
 
         # Group sequences by amino acid differences
         distribution = (
@@ -130,12 +125,12 @@ class SimulationAnalyzer:
         plt.grid(axis="x", alpha=0.3)
         plt.tight_layout()
 
-        plt.savefig(self.simulation_dir / "aa_differences_last_generation.png")
+        plt.savefig(path.parent / path.name.replace('.csv','.png'))
 
 
 
 
 if __name__ == "__main__":
     path_to_simulation_output = input("Enter the path to the simulation output directory: ")
-    analyzer = SimulationAnalyzer(path_to_simulation_output)
-    analyzer.analyze()
+    analyzer = SimulationAnalyzer()
+    analyzer.analyze(path_to_simulation_output)
