@@ -66,4 +66,4 @@ class SimulationLogger:
 	@staticmethod
 	def get_relative_path(sim: PCRSimulator) -> Path:
 		seq_id = sim.simulation_config.sequence_id
-		return f'{seq_id}/{seq_id}_{sim.simulation_config.seed}/{seq_id}_{sim.simulation_config.seed}'
+		return f'{seq_id}/{seq_id}_{sim.simulation_config.seed}/{seq_id}_{sim.simulation_config.seed}_{sim.generation}'
