@@ -48,6 +48,14 @@ class AnalyzerStrand:
         self.aa_diffs = self._get_diffs(self.protein,self.root_protein)
         return self.aa_diffs
 
+    def get_amino_acids_precentages(self, precision: int = 5):
+
+
+        return { f'{value}%': round(self.protein.count(key) / len(self.protein), precision) 
+                for (key, value) 
+                in codons.AMINO_ACIDS.items()}
+
+
     @staticmethod
     def _get_diffs(str1: str, str2: str)-> tuple:
         if len(str1) != len(str2):

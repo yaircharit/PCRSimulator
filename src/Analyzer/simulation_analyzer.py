@@ -68,8 +68,7 @@ class SimulationAnalyzer:
                                         generation=row["generation"], 
                                         mutations=tuple(mutations)
                                         )                
-
-                writer.writerow({
+                row_obj = {
                     "Molecule ID": row["Molecule ID"],
                     "Strand ID": strand.id,
                     "Parent Strand ID": row["Parent Strand ID"] if pd.notna(row["Parent Strand ID"]) else None,
@@ -81,7 +80,10 @@ class SimulationAnalyzer:
                     "protein": strand.protein,
                     "sequence": strand.sequence,
                     "mutations": Mutation.to_string(strand.mutations)
-                })
+                }
+                row_obj.update(strand.get_amino_acids_precentages())
+                
+                writer.writerow(row_obj)
         return output_path
 
     def load_data(self, path: Path) -> pd.DataFrame:
