@@ -44,7 +44,7 @@ class DNAStrand:
         parent: DNAStrand | None = None,
         mutations: tuple[Mutation, ...] = (),
     ):
-        object.__setattr__(self, "id", next(strand_count))
+        object.__setattr__(self, "id", next(origin.strand_counter))
         object.__setattr__(self, "origin", origin)
         object.__setattr__(self, "root_index", root_index)
         object.__setattr__(self, "generation", generation)

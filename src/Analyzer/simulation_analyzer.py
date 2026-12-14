@@ -51,7 +51,7 @@ class SimulationAnalyzer:
         df = self.load_generation(path)
 
         initial_sequence = config.initial_sequence
-        origin = DNAOrigin.from_sequence(initial_sequence)
+        origin = DNAOrigin(initial_sequence)
 
         output_path = path.parent / f'{path.name.replace('_RAW','')}'
 

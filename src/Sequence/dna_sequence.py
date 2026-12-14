@@ -10,7 +10,6 @@ from .dna_origin import DNAOrigin
 from .dna_strand import DNAStrand
 from src.Simulator.output_config import OutputConfig
 
-sequence_count = count()
 
 @dataclass(frozen=True, slots=True, init=False)
 class DNASequence:
@@ -25,7 +24,7 @@ class DNASequence:
         strand_b: DNAStrand,
         parent: DNASequence = None
     ):
-        object.__setattr__(self, "id", next(sequence_count))
+        object.__setattr__(self, "id", next(strand_a.origin.sequence_counter))
         object.__setattr__(self, "strand_a", strand_a)
         object.__setattr__(self, "strand_b", strand_b)
         object.__setattr__(self, "parent", parent)
@@ -67,7 +66,7 @@ class DNASequence:
     def from_sequence(cls, sequence: str) -> DNASequence:
         """Create the initial DNA duplex from one sequence."""
 
-        origin = DNAOrigin.from_sequence(sequence)
+        origin = DNAOrigin(sequence)
 
         strand_a = DNAStrand(
             origin=origin,
