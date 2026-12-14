@@ -35,7 +35,7 @@ class SimulationAnalyzer:
         """Load the simulation configuration from the config CSV."""
 
         if not path or not path.exists():
-            raise FileNotFoundError("Simulation config JSON not found.")
+            raise FileNotFoundError(f"Simulation config JSON not found. {path}")
 
         with open(path, mode="r", newline="") as f:
             return SimulationConfig(**json.load(f))
@@ -45,7 +45,7 @@ class SimulationAnalyzer:
         path is the absolute path of a RAW csv file with simulation config in the same folder.
         """
         
-        config_file_path = path.parent / f'{path.parent.name}_simulation_config.json' 
+        config_file_path = path.parent / f'{path.name.replace('_RAW.csv','_simulation_config.json')}' 
         config = self.load_config(config_file_path)
 
         df = self.load_generation(path)

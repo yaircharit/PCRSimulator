@@ -1,6 +1,8 @@
 from datetime import datetime
 from random import Random
 from src.Sequence.sequence_generator import SequenceGenerator
+import hashlib
+
 
 TIMESTAMP_FORMAT = "%Y%m%d_%H%M%S"
 
@@ -26,6 +28,15 @@ class SimulationConfig:
     def set_seed(self, random: Random):
         self.seed = random.randint(0,2**32-1)
 
+    @property
+    def sequence_id(self):
+        value = hashlib.blake2b(
+            self.initial_sequence.encode("ascii"),
+            digest_size=8
+        ).digest()
+    
+        return _base36(int.from_bytes(value, "big"))
+
     @staticmethod
     def _validate(initial_sequence: str | int , generations: int, seed: int | None , mutations_per_strand: int):
         if not (isinstance(initial_sequence,str) or isinstance(initial_sequence,int)):
@@ -42,3 +53,17 @@ class SimulationConfig:
 
         if generations < 0 or not isinstance(generations,int):
             raise ValueError("generations must be non-negative integer")
+
+
+def _base36(number: int) -> str:
+    alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+    if number == 0:
+        return "0"
+
+    result = ""
+    while number:
+        number, remainder = divmod(number, 36)
+        result = alphabet[remainder] + result
+
+    return result
