@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import count
-from random import Random, random
-
-from .sequence_generator import SequenceGenerator
+from random import Random
 
 from .dna_origin import DNAOrigin
 from .dna_strand import DNAStrand
-from src.Simulator.output_config import OutputConfig
+from .sequence_generator import SequenceGenerator
+from Simulator.output_config import OutputConfig
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -24,13 +22,13 @@ class DNASequence:
         strand_b: DNAStrand,
         parent: DNASequence = None
     ):
+        object.__setattr__(self, "parent", parent)
+
+        self.validate(strand_a, strand_b, self.generation)
+
         object.__setattr__(self, "id", next(strand_a.origin.sequence_counter))
         object.__setattr__(self, "strand_a", strand_a)
         object.__setattr__(self, "strand_b", strand_b)
-        object.__setattr__(self, "parent", parent)
-
-        if OutputConfig.DEEP_VALIDATION:
-            self.validate(self.strand_a, self.strand_b, self.generation)
 
 
     @property

@@ -1,10 +1,9 @@
 from copy import deepcopy
 from random import Random
 
-from src.Analyzer.simulation_analyzer import SimulationAnalyzer
-from src.Simulator.simulation_config import SimulationConfig, get_now_timestamp
-from src.Simulator.simulation_logger import SimulationLogger
-
+from Analyzer.simulation_analyzer import SimulationAnalyzer
+from .simulation_config import SimulationConfig, get_now_timestamp
+from .simulation_logger import SimulationLogger
 from .pcr_simulator import PCRSimulator
 
 

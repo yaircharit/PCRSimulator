@@ -1,9 +1,7 @@
 
 
-from dataclasses import dataclass
-
-from src.Sequence import codons
-from src.Sequence.mutation import Mutation
+from Sequence.codons import translate_sequence, AMINO_ACIDS
+from Sequence.mutation import Mutation
 
 
 # @dataclass (frozen=True,slots=True,init=True)
@@ -22,9 +20,9 @@ class AnalyzerStrand:
         self.root_sequence = root_sequence
         self.mutations = mutations
 
-        self.root_protein = codons.translate_sequence(root_sequence)
+        self.root_protein = translate_sequence(root_sequence)
         self._generate_sequence()
-        self.protein = codons.translate_sequence(self.sequence)
+        self.protein = translate_sequence(self.sequence)
 
     def _generate_sequence(self):
         sequence = list(self.root_sequence)
@@ -53,7 +51,7 @@ class AnalyzerStrand:
 
         return { f'{value}%': round(self.protein.count(key) / len(self.protein), precision) 
                 for (key, value) 
-                in codons.AMINO_ACIDS.items()}
+                in AMINO_ACIDS.items()}
 
 
     @staticmethod

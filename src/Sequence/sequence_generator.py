@@ -1,6 +1,6 @@
 from random import Random
 
-from . import CODONS_TABLE, NON_STOP_CODONS, START_CODON, STOP_CODONS
+from .codons import CODONS_TABLE, NON_STOP_CODONS, START_CODON, STOP_CODONS
 
 
 class SequenceGenerator:

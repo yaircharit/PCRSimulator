@@ -1,5 +1,4 @@
 from __future__ import annotations
-from dataclasses import dataclass
 from itertools import count
 
 from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT
@@ -9,8 +8,8 @@ class DNAOrigin:
     """Immutable reference containing the two original DNA strands."""
 
     root_sequences: tuple[str, str]
-    sequence_counter: count
-    strand_counter: count
+    sequence_counter: count # TODO: make private?
+    strand_counter: count # TODO: make private?
 
     
     def __init__(self, sequence: str) -> DNAOrigin:

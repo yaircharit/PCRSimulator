@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from random import Random
 
-from src.Simulator.simulation_config import SimulationConfig, get_now_timestamp
-from src.Sequence import DNASequence
+from .simulation_config import SimulationConfig, get_now_timestamp
+from Sequence.dna_sequence import DNASequence
 
 
 class PCRSimulator:

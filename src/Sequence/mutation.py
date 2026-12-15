@@ -2,9 +2,9 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
-from numpy import byte, uint16
+from numpy import uint16
 
-from src.Simulator.output_config import OutputConfig
+from Simulator.output_config import OutputConfig
 from .nucleotides import COMPLEMENT
 
 

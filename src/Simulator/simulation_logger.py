@@ -1,13 +1,10 @@
 import csv
 import json
 from pathlib import Path
-from typing import Iterable
-from datetime import datetime
 
-from src.Simulator.pcr_simulator import PCRSimulator
-from src.Sequence.mutation import Mutation
-from src.Sequence import DNASequence
+from .pcr_simulator import PCRSimulator
 from .output_config import OutputConfig
+from Sequence.mutation import Mutation
 
 
 class SimulationLogger:
