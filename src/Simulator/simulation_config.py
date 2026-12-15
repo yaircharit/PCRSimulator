@@ -1,6 +1,6 @@
 from datetime import datetime
 from random import Random
-from src.Sequence.sequence_generator import SequenceGenerator
+from Sequence.sequence_generator import SequenceGenerator
 import hashlib
 
 

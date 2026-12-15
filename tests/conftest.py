@@ -1,6 +1,6 @@
 import pytest
-from src.Sequence import DNASequence
-from src.Simulator.output_config import OutputConfig
+from Sequence import DNASequence
+from Simulator import OutputConfig
 
 
 @pytest.fixture

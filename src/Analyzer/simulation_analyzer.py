@@ -4,11 +4,11 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from src.Simulator.simulation_config import SimulationConfig
-from src.Analyzer.analayzer_strand import AnalyzerStrand
-from src.Analyzer.analayzer_config import AnalyzerConfig
-from src.Sequence.dna_origin import DNAOrigin
-from src.Sequence.mutation import Mutation
+from Simulator import SimulationConfig
+from .analyzer_strand import AnalyzerStrand
+from .analyzer_config import AnalyzerConfig
+from Sequence.dna_origin import DNAOrigin
+from Sequence.mutation import Mutation
 
 class SimulationAnalyzer:
     """Analyze the final generation of a DNA simulation."""

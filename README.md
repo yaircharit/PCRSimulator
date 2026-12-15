@@ -22,25 +22,29 @@ The simulator currently supports:
 ```text
 PCRSimulator/
 │
-├── Sequence/
-│   ├── __init__.py
-│   ├── dna_sequence.py
-│   ├── dna_strand.py
-│   ├── dna_origin.py
-│   ├── mutation.py
-│   └── nucleotides.py
+├── src/
+│   ├── Analyzer/
+│   │   ├── __init__.py
+│   │   └── ...
+│   ├── Sequence/
+│   │   ├── __init__.py
+│   │   └── ...
+│   └── Simulator/
+│       ├── __init__.py
+│       └── ...
 │
 ├── tests/
 │   ├── conftest.py
-│   ├── test_dna_sequence.py
-│   ├── test_dna_strand.py
-│   ├── test_dna_origin.py
-│   └── test_mutation.py
+│   └── ...
 │
+├── pyproject.toml
 ├── main.py
-├── pytest.ini
 └── README.md
 ```
+
+Install the project in editable mode for local use with `python -m pip install -e .`.
+Imports use the top-level packages, for example `from Sequence import DNASequence`,
+`from Simulator import OutputConfig`, and `from Analyzer import SimulationAnalyzer`.
 
 ### Core Components
 

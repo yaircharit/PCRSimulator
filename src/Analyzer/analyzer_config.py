@@ -1,6 +1,6 @@
 
 from dataclasses import dataclass
-from src.Sequence.codons import AMINO_ACIDS
+from Sequence.codons import AMINO_ACIDS
 
 @dataclass (frozen=True,slots=True)
 class AnalyzerConfig:

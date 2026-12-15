@@ -1,5 +1,5 @@
 import pytest
-from src.Sequence import Mutation
+from Sequence import Mutation
 
 def test_valid_mutation():
     mutation = Mutation(position=4, old_base="A", new_base="C")

@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "colorama>=0.4.6",
+    "matplotlib",
+    "numpy",
+    "pandas",
 ]
 
 [project.optional-dependencies]
@@ -21,10 +24,12 @@ test = [
 pcr-simulator = "main:run_dna_sequence"
 
 [tool.setuptools]
-packages = ["Sequence"]
+package-dir = {Analyzer = "src/Analyzer", Sequence = "src/Sequence", Simulator = "src/Simulator"}
+packages = ["Analyzer", "Sequence", "Simulator"]
 py-modules = ["main"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--ignore=tests/test_performance.py"
+pythonpath = ["src"]
 

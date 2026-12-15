@@ -6,10 +6,10 @@ from random import Random
 
 from .dna_origin import DNAOrigin
 from .mutation import Mutation
-from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT, MUTATION_POSSIBILITIES
 from .codons import translate_sequence
+from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT, MUTATION_POSSIBILITIES
 
-from src.Simulator.output_config import OutputConfig
+from Simulator.output_config import OutputConfig
 
 from colorama import init, Fore, Style
 

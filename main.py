@@ -1,7 +1,11 @@
-from src.Simulator.simulation_config import SimulationConfig
-from src.Simulator.simulations_manager import SimulationManager
+from Simulator.simulation_config import SimulationConfig
+from Simulator.simulation_manager import SimulationManager
+
+
+def run_dna_sequence() -> None:
+    manager = SimulationManager()
+    manager.run(SimulationConfig())
 
 
 if __name__ == "__main__":
-    manager = SimulationManager()
-    manager.run(SimulationConfig())
+    run_dna_sequence()

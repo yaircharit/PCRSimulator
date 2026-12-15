@@ -1,14 +1,10 @@
 
 import time
 import tracemalloc
-from random import Random
 
 import pytest
 
-from src.Simulator.simulations_manager import SimulationManager
-from src.Simulator.pcr_simulator import PCRSimulator
-from src.Sequence import DNASequence
-from src.Simulator.output_config import OutputConfig
+from Simulator import PCRSimulator, SimulationConfig, OutputConfig
 
 @pytest.mark.parametrize("sequence_length, generations, mutations_number, seed", [
     (1200, 20, 1, 42),
@@ -16,9 +12,9 @@ from src.Simulator.output_config import OutputConfig
 def test_replication_performance(sequence_length: int, generations: int, mutations_number: int, seed: int) -> None:
     OutputConfig.DEEP_VALIDATION = True  # Disable deep validation for performance testing
 
-    manager = SimulationManager()
-    
-    sim = manager.generate_simulation(length=sequence_length, mutations_per_strand=mutations_number,seed=seed)
+    sim_config = SimulationConfig(sequence_length,generations,seed, mutations_number)
+    sim = PCRSimulator(sim_config)
+
     tracemalloc.start()
 
     print("\n")
@@ -41,7 +37,6 @@ def test_replication_performance(sequence_length: int, generations: int, mutatio
 
     try:
         for generation in range(generations + 1):
-            sim.step()
 
             elapsed = time.perf_counter() - previous_time
             previous_time = time.perf_counter()
@@ -56,6 +51,8 @@ def test_replication_performance(sequence_length: int, generations: int, mutatio
                 f"{peak_memory / 1024**2:<15.2f}"
                 f"{current_memory / 1024 / (len(sim.population) * 2):<15.4f}"
             )
+            
+            sim.step()
 
             # Basic correctness check alongside the benchmark.
             assert len(sim.population) == 2 ** sim.generation
