@@ -2,9 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from random import Random
+from random import Random
 
 from .dna_origin import DNAOrigin
 from .dna_strand import DNAStrand
+from .sequence_generator import SequenceGenerator
+from Simulator.output_config import OutputConfig
 from .sequence_generator import SequenceGenerator
 from Simulator.output_config import OutputConfig
 
