@@ -48,6 +48,8 @@ class SimulationAnalyzer:
         
         self.plot_strand_composition(0)
         self.plot_strand_composition(1)
+
+        self.plot_AADiff_to_mutations()
         
 
     def load_csv(self, path) -> None:
@@ -143,12 +145,23 @@ class SimulationAnalyzer:
             f"Mean: {self._df['different amino acids'].mean():.2f}\n"
             f"Median: {self._df['different amino acids'].median():.2f}"
         )
-        plt.gca().text(0.05, 0.95, stats, transform=plt.gca().transAxes, verticalalignment="top")
 
+        fig = plt.gcf()
+        fig.text(
+            0.05,
+            0.02,
+            stats,
+            ha="left",
+            va="bottom",
+        )
+        plt.tight_layout(rect=(0, 0.08, 1, 1))
         plt.grid(axis="x", alpha=0.3)
         plt.tight_layout()
 
         plt.savefig(f'{self.clean_path}_AADist.png')
+        #TODO: Save data as readable data (json?)
+
+        
         plt.close()
 
     
@@ -190,9 +203,73 @@ class SimulationAnalyzer:
 
         fig.tight_layout()
         fig.savefig(f'{self.clean_path}_Comp{strand_id}.png') #TODO: save in parent folder?
+        #TODO: Save data as readable data (json?)
+        
         plt.close(fig)
 
+    def plot_AADiff_to_mutations(self):
+        heatmap = (
+            self._df.groupby(["number of mutations", "different amino acids"])
+            .size()
+            .unstack(fill_value=0)
+            .T
+            .fillna(0)
+        )
 
+        mutation_values = sorted(heatmap.columns)
+        aa_difference_values = sorted(heatmap.index)
+        heatmap = heatmap.reindex(
+            index=aa_difference_values,
+            columns=mutation_values,
+            fill_value=0,
+        )
+
+        fig, ax = plt.subplots(figsize=(12, 7))
+        counts = heatmap.to_numpy()
+        cmap = plt.get_cmap("viridis").copy()
+        cmap.set_under("lightgray")
+        positive_max = max(counts.max(initial=0), 1)
+        image = ax.imshow(
+            counts,
+            origin="lower",
+            cmap=cmap,
+            norm=plt.Normalize(vmin=0.5, vmax=positive_max),
+            aspect="equal",
+        )
+
+        ax.set_xticks(range(len(mutation_values)), labels=mutation_values)
+        ax.set_yticks(range(len(aa_difference_values)), labels=aa_difference_values)
+        ax.set_xlabel("Number of mutations")
+        ax.set_ylabel("Number of amino acid differences")
+        ax.set_title("Amino Acid Differences vs. Mutations Number")
+
+        ax.set_xticks([index - 0.5 for index in range(len(mutation_values) + 1)], minor=True)
+        ax.set_yticks([index - 0.5 for index in range(len(aa_difference_values) + 1)], minor=True)
+        ax.grid(which="minor", color="white", linewidth=0.6)
+        ax.tick_params(which="minor", bottom=False, left=False)
+        total = 0
+        for row_index, row in enumerate(counts):
+            for column_index, value in enumerate(row):
+                if value == 0:
+                    continue
+                red, green, blue, _ = cmap(image.norm(value))
+                text_color = "white" if 0.299 * red + 0.587 * green + 0.114 * blue < 0.5 else "black"
+                ax.text(
+                    column_index,
+                    row_index,
+                    f"{int(value)}",
+                    ha="center",
+                    va="center",
+                    color=text_color,
+                    fontsize=7,
+                    clip_on=True,
+                )
+                total += int(value)
+
+        fig.colorbar(image, ax=ax, label="Number of strands")
+        fig.tight_layout()
+        fig.savefig(f'{self.clean_path}_AADiffToMutations.png')
+        plt.close(fig)
 
 
 
