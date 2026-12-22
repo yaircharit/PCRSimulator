@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from itertools import count
+from numbers import Real
 from random import Random
 from numpy import flatnonzero
 
@@ -113,7 +114,10 @@ class DNAStrand:
                 raise ValueError("Mutation old_base does not match the template")
 
             positions.add(mutation.position)
-
+    @property
+    def length(self) -> int:
+        return len(self.root_sequence)
+    
     @property
     def root_sequence(self) -> str:
         return self.origin[self.root_index]
@@ -220,8 +224,10 @@ class DNAStrand:
         if not isinstance(rng, Random):
             raise TypeError("rng must be an instance of random.Random")
 
-        if not isinstance(mutation_probability, float) or isinstance(mutation_probability, bool):
-            raise TypeError("mutation_probability must be a float")
+        if not isinstance(mutation_probability, Real) or isinstance(mutation_probability, bool):
+            raise TypeError("mutation_probability must be a number")
+
+        mutation_probability = float(mutation_probability)
 
         if not 0 <= mutation_probability <= 1:
             raise ValueError(f"Invalid mutation probability {mutation_probability}")

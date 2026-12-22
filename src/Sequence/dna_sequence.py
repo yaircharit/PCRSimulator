@@ -34,6 +34,9 @@ class DNASequence:
 
         object.__setattr__(self, "id", next(strand_a.origin.sequence_counter))
 
+    @property
+    def length(self) -> int:
+        return self.strand_a.length
 
     @property
     def generation(self) -> int:

@@ -18,7 +18,7 @@ def test_root_strand_has_no_parent_or_mutations(dna):
 
 def test_synthesis_without_mutations_flips_root_index(dna):
     parent = dna.strand_a
-    child = parent.synthesize(Random(1), mutations_number=0)
+    child = parent.synthesize(Random(1), mutation_probability=0)
     assert child.parent is parent
     assert child.generation == parent.generation + 1
     assert child.root_index == 1 - parent.root_index
@@ -27,25 +27,31 @@ def test_synthesis_without_mutations_flips_root_index(dna):
 
 def test_synthesis_creates_requested_number_of_unique_mutations(dna):
     parent = dna.strand_a
-    child = parent.synthesize(Random(7), mutations_number=3)
-    assert len(child._mutations) == 3
-    assert len({m.position for m in child._mutations}) == 3
+    child = parent.synthesize(Random(7), mutation_probability=3/dna.length)
+    assert len(child._mutations) == len({m.position for m in child._mutations})
+    assert 0 <= len(child._mutations) <= dna.length
     for mutation in child._mutations:
         assert 0 <= mutation.position < len(parent.sequence)
         assert mutation.old_base == parent.complement[mutation.position]
         assert mutation.new_base != mutation.old_base
 
 def test_synthesis_is_reproducible_with_same_seed(dna):
-    first = dna.strand_a.synthesize(Random(123), mutations_number=2)
-    second = dna.strand_a.synthesize(Random(123), mutations_number=2)
+    first = dna.strand_a.synthesize(Random(123), mutation_probability=2/dna.length)
+    second = dna.strand_a.synthesize(Random(123), mutation_probability=2/dna.length)
     assert first._mutations == second._mutations
     assert first.sequence == second.sequence
 
-@pytest.mark.parametrize("count", [-1, 17, 1.5, True])
-def test_synthesis_rejects_invalid_mutation_count(dna, count):
-    expected = TypeError if not isinstance(count, int) or isinstance(count,bool) else ValueError
+@pytest.mark.parametrize(
+    ("probability", "expected"),
+    [(-1, ValueError), (17, ValueError), (1.5, ValueError), (True, TypeError)],
+)
+def test_synthesis_rejects_invalid_mutation_probability(dna, probability, expected):
     with pytest.raises(expected):
-        dna.strand_a.synthesize(Random(1),generation=dna.generation+1, mutations_number=count)
+        dna.strand_a.synthesize(
+            Random(1),
+            generation=dna.generation + 1,
+            mutation_probability=probability,
+        )
 
 
 def test_mutation_history_changes_orientation_at_each_synthesis(dna):
