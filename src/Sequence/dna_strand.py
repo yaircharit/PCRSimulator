@@ -3,11 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from itertools import count
 from random import Random
+from numpy import flatnonzero
 
 from .dna_origin import DNAOrigin
 from .mutation import Mutation
 from .codons import translate_sequence
-from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT, MUTATION_POSSIBILITIES
+from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT, BASES, MUTATION_MATRIX, MUTATION_POSSIBILITIES
 
 from Simulator.output_config import OutputConfig
 
@@ -118,6 +119,10 @@ class DNAStrand:
         return self.origin[self.root_index]
 
     @property
+    def root_comp_sequence(self) -> str:
+        return self.origin[1-self.root_index]
+
+    @property
     def root_protein(self) -> str:
         return translate_sequence(self.root_sequence)
 
@@ -184,49 +189,59 @@ class DNAStrand:
 
     @property
     def complement(self) -> str:
-        return self.sequence.translate(COMPLEMENT_TABLE)
+        complement = list(self.root_comp_sequence)
+
+        comp_mutations = []
+
+        if self.parent is not None:
+            comp_mutations.extend(self.parent.mutations)
+        comp_mutations.extend([mut.complement for mut in self._mutations])
+        
+        for mutation in comp_mutations:
+            if complement[mutation.position] != mutation.old_base:
+                raise ValueError(
+                    f"Inconsistent mutation history at position "
+                    f"{mutation.position}"
+                )
+
+            complement[mutation.position] = mutation.new_base
+
+        return "".join(complement)
+
 
     def synthesize(
         self,
         rng: Random,
         generation: int | None = None,
-        mutations_number: int = 0,
+        mutation_probability: float = 0,
     ) -> DNAStrand:
         """Synthesize a complementary strand with new mutations."""
 
         if not isinstance(rng, Random):
             raise TypeError("rng must be an instance of random.Random")
 
-        if not isinstance(mutations_number, int) or isinstance(mutations_number, bool):
-            raise TypeError("mutations_number must be an integer")
+        if not isinstance(mutation_probability, float) or isinstance(mutation_probability, bool):
+            raise TypeError("mutation_probability must be a float")
 
-        template_sequence = self.complement
-
-        #TODO: Exclude the first and last codons? should be 3 on either side
-        eligible_positions = range(0, len(template_sequence) - 0)
-
-        if not 0 <= mutations_number <= len(eligible_positions):
-            raise ValueError("Invalid mutation count")
-
+        if not 0 <= mutation_probability <= 1:
+            raise ValueError(f"Invalid mutation probability {mutation_probability}")
+        
         new_mutations = []
-        positions = rng.sample(eligible_positions, mutations_number)
 
-        for position in positions:
-            old_base = template_sequence[position]
-            new_base = rng.choice(MUTATION_POSSIBILITIES[old_base])
-            # TODO: What to do if new codon is a stop codon?
-            new_mutations.append(
-                Mutation(
-                    position=position,
-                    old_base=old_base,
-                    new_base=new_base,
-                )
-            )
+        for pos,nuc in enumerate(self.complement): # TODO: TAKES A VERY LONG TIME! (current performance bottleneck)
+            if rng.random() < mutation_probability:
+                new_base = rng.choices(
+                            population=BASES,
+                            weights=MUTATION_MATRIX[nuc].values(),
+                            )[0]
+                new_mutations.append(Mutation(position=pos,old_base=nuc,new_base=new_base))
+        
+        #TODO: Exclude the first and last codons? should be 3 on either side
 
         return DNAStrand(
             origin=self.origin,
             root_index= 1-self.root_index,
-            generation=generation if generation is not None else self.generation+1,
+            generation= generation or self.generation+1,
             parent=self,
             mutations=tuple(new_mutations),
         )

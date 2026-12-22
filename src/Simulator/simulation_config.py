@@ -15,8 +15,9 @@ class SimulationConfig:
     generations: int
     seed: int | None
     mutations_per_strand: int
+    mutation_probability: float
 
-    def __init__(self, initial_sequence: str | int = 255, generations: int = 12, seed: int | None = None, mutations_per_strand: int = 1):
+    def __init__(self, initial_sequence: str | int = 255, generations: int = 12, seed: int | None = None, mutations_per_strand: int = 1, **kwargs):
         
         self._validate(initial_sequence,generations,seed, mutations_per_strand)
 
@@ -24,6 +25,8 @@ class SimulationConfig:
         self.initial_sequence = initial_sequence if isinstance(initial_sequence, str) else SequenceGenerator.generate_random_sequence(length=initial_sequence, seed=self.seed)
         self.generations = generations
         self.mutations_per_strand = mutations_per_strand
+        self.sequence_length = len(self.initial_sequence)
+        self.mutation_probability = mutations_per_strand / self.sequence_length
 
     def set_seed(self, random: Random):
         self.seed = random.randint(0,2**32-1)

@@ -40,7 +40,7 @@ class PCRSimulator:
 		for dna in self.population:
 			daughter_a, daughter_b = dna.replicate(
 				rng=self._random,
-				mutations_number=self.simulation_config.mutations_per_strand,
+				mutation_probability=self.simulation_config.mutation_probability,
 			)
 			next_generation.extend((daughter_a, daughter_b))
 

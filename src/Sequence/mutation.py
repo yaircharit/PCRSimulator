@@ -16,6 +16,10 @@ class Mutation:
     old_base: str #TODO: Store both in 1 byte
     new_base: str
 
+    @property
+    def complement(self) -> Mutation:
+        return Mutation(self.position, COMPLEMENT[self.old_base], COMPLEMENT[self.new_base])
+
     def __post_init__(self) -> None:
         if OutputConfig.DEEP_VALIDATION:
             self.validate()

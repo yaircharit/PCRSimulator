@@ -100,7 +100,7 @@ class DNASequence:
     def replicate(
         self,
         rng: Random,
-        mutations_number: int = 1,
+        mutation_probability: float = 0,
     ) -> tuple[DNASequence, DNASequence]:
         """
         Replicate the DNA sequence into two daughter molecules.
@@ -109,8 +109,8 @@ class DNASequence:
         complementary strand.
         """
 
-        new_a = self.strand_a.synthesize(rng,self.generation + 1, mutations_number)
-        new_b = self.strand_b.synthesize(rng,self.generation + 1, mutations_number)
+        new_a = self.strand_a.synthesize(rng,self.generation + 1, mutation_probability)
+        new_b = self.strand_b.synthesize(rng,self.generation + 1, mutation_probability)
 
 
         daughter_a = DNASequence(
