@@ -8,7 +8,7 @@ from numpy import flatnonzero
 from .dna_origin import DNAOrigin
 from .mutation import Mutation
 from .codons import translate_sequence
-from .nucleotides import COMPLEMENT_TABLE, COMPLEMENT, BASES, MUTATION_MATRIX, MUTATION_POSSIBILITIES
+from .nucleotides import COMPLEMENT, BASES, MUTATION_MATRIX
 
 from Simulator.output_config import OutputConfig
 

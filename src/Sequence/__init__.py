@@ -1,5 +1,5 @@
 from .codons import CODONS_TABLE, AMINO_ACIDS, START_CODON, STOP_CODONS, NON_STOP_CODONS, translate_codon, translate_sequence
-from .nucleotides import COMPLEMENT, COMPLEMENT_TABLE, MUTATION_POSSIBILITIES
+from .nucleotides import COMPLEMENT, COMPLEMENT_TABLE
 from .dna_origin import DNAOrigin
 from .dna_strand import DNAStrand
 from .dna_sequence import DNASequence
@@ -21,5 +21,4 @@ __all__ = [
     "translate_sequence",
     "COMPLEMENT",
     "COMPLEMENT_TABLE",
-    "MUTATION_POSSIBILITIES"
 ]

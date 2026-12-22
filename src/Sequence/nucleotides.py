@@ -10,11 +10,6 @@ BASES = [
     key for key in COMPLEMENT.keys()
 ]
 
-MUTATION_POSSIBILITIES = {
-    base: [alt for alt in COMPLEMENT if alt != base]
-    for base in COMPLEMENT
-}
-
 COMPLEMENT_TABLE = str.maketrans({
     old: new for old, new in COMPLEMENT.items()
 })

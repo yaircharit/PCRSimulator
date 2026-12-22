@@ -1,6 +1,7 @@
 from datetime import datetime
 from random import Random
 from Sequence.sequence_generator import SequenceGenerator
+from Sequence.nucleotides import MUTATION_MATRIX
 import hashlib
 
 
@@ -27,6 +28,7 @@ class SimulationConfig:
         self.mutations_per_strand = mutations_per_strand
         self.sequence_length = len(self.initial_sequence)
         self.mutation_probability = mutations_per_strand / self.sequence_length
+        self.mutation_matrix = MUTATION_MATRIX
 
     def set_seed(self, random: Random):
         self.seed = random.randint(0,2**32-1)
