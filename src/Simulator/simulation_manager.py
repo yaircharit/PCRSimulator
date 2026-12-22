@@ -21,7 +21,6 @@ class SimulationManager:
     def run(self, config: SimulationConfig, repetitions: int = 10) -> None:
         
         logger = SimulationLogger(f'{self.timestamp}')
-        analayzer = SimulationAnalyzer()
         new_config = deepcopy(config)
 
         for i in range(repetitions):
@@ -32,5 +31,5 @@ class SimulationManager:
             sim.run()
 
             log_path = logger.log_population(sim)
-            analayzer.analyze(log_path)
+            SimulationAnalyzer(log_path).analyze()
         

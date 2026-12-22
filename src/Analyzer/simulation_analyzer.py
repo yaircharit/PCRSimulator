@@ -1,70 +1,93 @@
+from collections import Counter
 import csv
+from itertools import count
 import json
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 
+from Sequence.codons import AMINO_ACIDS
 from Simulator import SimulationConfig
 from .analyzer_strand import AnalyzerStrand
-from .analyzer_config import AnalyzerConfig
+from .analyzer_config import AMINO_ACID_COLORS, COLUMNS
 from Sequence.dna_origin import DNAOrigin
 from Sequence.mutation import Mutation
+
+
+
 
 class SimulationAnalyzer:
     """Analyze the final generation of a DNA simulation."""
 
-    def __init__(self):
-        pass
+    def __init__(self, path: Path):
+        self.load_csv(path) # Should load analyzed csv path aswell
 
-    def analyze(self, path: Path):
+    @property
+    def clean_path(self) -> Path:
+        return self._parent_dir / self._file_name
 
-        analyzed_path = path.parent / path.name.replace('_RAW','')
+    @property
+    def config_path(self) -> Path:
+        return Path(f'{self.clean_path}_simulation_config.json')
+
+    @property
+    def RAW_path(self) -> Path:
+        return Path(f'{self.clean_path}_RAW.csv')
+
+    @property
+    def analyzed_path(self) -> Path:
+        return Path(f'{self.clean_path}.csv')
+
+    
+    def analyze(self):
+
+        if self._path.name.find('_RAW.csv') != -1:
+            self._df = self.analyze_raw_data()
+
+        self.plot_aa_differences() # TODO: make it modular! easily create and add plots somehow.
         
-        if path.exists() and path.name.find('_RAW.csv') != -1 and not analyzed_path.exists():
-            analyzed_path = self.analyze_raw_data(path)
+        self.plot_strand_composition(0)
+        self.plot_strand_composition(1)
+        
 
-        self.plot_aa_differences(analyzed_path)
-
-
-    def load_generation(self, path: Path) -> pd.DataFrame:
+    def load_csv(self, path) -> None:
         """Load the CSV belonging to a specific generation."""
+        self._path = path
+        self._file_name = path.name.replace('_RAW','').replace('.csv','')
+        self._parent_dir = path.parent
 
-        return pd.read_csv(path)
+        self._df = self._load_data(path)
 
-    def load_config(self,path: Path) -> SimulationConfig:
+    def load_config(self) -> None:
         """Load the simulation configuration from the config CSV."""
+
+        path = self.config_path
 
         if not path or not path.exists():
             raise FileNotFoundError(f"Simulation config JSON not found. {path}")
 
         with open(path, mode="r", newline="") as f:
-            return SimulationConfig(**json.load(f))
+            self._config = SimulationConfig(**json.load(f))
 
-    def analyze_raw_data(self, path: Path) -> Path:
+    def analyze_raw_data(self) -> pd.DataFrame:
         """Run all analysis procedures. 
         path is the absolute path of a RAW csv file with simulation config in the same folder.
         """
-        
-        config_file_path = path.parent / f'{path.name.replace('_RAW.csv','_simulation_config.json')}' 
-        config = self.load_config(config_file_path)
+        self.load_config()
 
-        df = self.load_generation(path)
+        initial_sequence = self._config.initial_sequence
+        self.origin = DNAOrigin(initial_sequence)
 
-        initial_sequence = config.initial_sequence
-        origin = DNAOrigin(initial_sequence)
-
-        output_path = path.parent / f'{path.name.replace('_RAW','')}'
-
-        with output_path.open(mode="w", newline="") as file:
-            writer = csv.DictWriter(file, fieldnames=AnalyzerConfig.COLUMNS)
+        with self.analyzed_path.open(mode="w", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=COLUMNS)
 
             writer.writeheader()
             
-            for index, row in df.iterrows():
+            for index, row in self._df.iterrows():
                 mutations_text = row["mutations"].split(";") if pd.notna(row["mutations"]) else []
                 mutations = [Mutation.from_string(mutation) for mutation in mutations_text]
                 strand = AnalyzerStrand(id=row["Strand ID"],
-                                        root_sequence=origin[row['Origin Strand ID']],
+                                        root_sequence=self.origin[row['Origin Strand ID']],
                                         generation=row["generation"], 
                                         mutations=tuple(mutations)
                                         )                
@@ -84,9 +107,9 @@ class SimulationAnalyzer:
                 row_obj.update(strand.get_amino_acids_precentages())
                 
                 writer.writerow(row_obj)
-        return output_path
+        return self._load_data(self.analyzed_path)
 
-    def load_data(self, path: Path) -> pd.DataFrame:
+    def _load_data(self, path: Path) -> pd.DataFrame:
 
         if not path or not path.exists():
             raise FileNotFoundError("Extended data file was not found.")
@@ -94,14 +117,12 @@ class SimulationAnalyzer:
         return pd.read_csv(path)
     
 
-    def plot_aa_differences(self, path: Path) -> None:
+    def plot_aa_differences(self) -> None:
         """Plot sequence count grouped by amino acid differences."""
-
-        df = self.load_data(path)
 
         # Group sequences by amino acid differences
         distribution = (
-            df.groupby("different amino acids")["Strand ID"]
+            self._df.groupby("different amino acids")["Strand ID"]
             .nunique()
             .sort_index()
         )
@@ -116,18 +137,61 @@ class SimulationAnalyzer:
 
         plt.xlabel("Number of amino acid differences")
         plt.ylabel("Number of strands")
-        plt.title(f"Amino Acid Differences - Generation {df['generation'].iloc[-1]}, {df['Strand ID'].nunique()} strands, Strands Length: {len(df['sequence'].iloc[-1])}")
+        plt.title(f"Amino Acid Differences - Generation {self._df['generation'].iloc[-1]}, {self._df['Strand ID'].nunique()} strands, Strands Length: {len(self._df['sequence'].iloc[-1])}")
         
         stats = (
-            f"Mean: {df['different amino acids'].mean():.2f}\n"
-            f"Median: {df['different amino acids'].median():.2f}"
+            f"Mean: {self._df['different amino acids'].mean():.2f}\n"
+            f"Median: {self._df['different amino acids'].median():.2f}"
         )
         plt.gca().text(0.05, 0.95, stats, transform=plt.gca().transAxes, verticalalignment="top")
 
         plt.grid(axis="x", alpha=0.3)
         plt.tight_layout()
 
-        plt.savefig(path.parent / path.name.replace('.csv','.png'))
+        plt.savefig(f'{self.clean_path}_AADist.png')
+        plt.close()
+
+    
+    def plot_strand_composition(self,strand_id: int):
+
+        protein = self._df.loc[self._df['Strand ID'] == strand_id, 'protein'].iloc[0]
+        counts = Counter(protein)
+        res = { AMINO_ACIDS[key]: value for key,value in counts.items() }
+        res = dict(sorted(res.items()))
+
+        fig, (table_ax,pie_ax) = plt.subplots(
+            1, 2,
+            # figsize=(12, 8),
+            # gridspec_kw={"width_ratios": [1,2]}
+        )
+
+        total = sum(res.values())
+        pie_ax.pie(
+            res.values(),
+            labels=res.keys(),
+            autopct=lambda percentage: f"{round(percentage * total / 100):g}",
+            colors=[AMINO_ACID_COLORS[aa] for aa in res.keys()] 
+        )
+        pie_ax.set_title("Amino Acid Composition") #TODO: make titles better
+        pie_ax.axis("equal")
+
+        table_rows = [
+            [ aa, res.get(aa,0), f"{res.get(aa,0) / total:.1%}"]
+            for aa in AMINO_ACIDS.values()
+        ]
+        table_ax.axis("off")
+        # table_ax.set_title("Composition")
+        table_ax.table(
+            cellText=table_rows,
+            colLabels=["Amino Acid", "Count", "Percent"],
+            colWidths=[0.45, 0.25, 0.30],
+            loc="center"
+        )
+
+        fig.tight_layout()
+        fig.savefig(f'{self.clean_path}_Comp{strand_id}.png') #TODO: save in parent folder?
+        plt.close(fig)
+
 
 
 

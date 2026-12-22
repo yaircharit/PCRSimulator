@@ -30,7 +30,7 @@ AMINO_ACIDS = {
     "I": "Ile", "L": "Leu", "K": "Lys",
     "M": "Met", "F": "Phe", "P": "Pro",
     "S": "Ser", "T": "Thr", "W": "Trp",
-    "Y": "Tyr", "V": "Val",
+    "Y": "Tyr", "V": "Val", "*": "STOP"
 }
 
 def translate_codon(codon: str) -> str:
